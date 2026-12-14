@@ -96,6 +96,22 @@ print(len(names))
                     self.assertEqual(result['structuredContent']['error']['code'], 'INVALID_INPUT')
             run.assert_not_called()
 
+    def test_registry_inputs_and_legacy_search(self):
+        with patch.object(server, 'run_actor_sync', return_value=[]) as run:
+            for name in server.REGISTRY_FEEDS:
+                arguments = {'mode':'filings'} if name.startswith('florida') else {}
+                self.call(name, dict(arguments, feed_id='weekly', max_results=7))
+                self.assertEqual(run.call_args.args[1]['max_items'], 7)
+                self.assertEqual(run.call_args.args[1]['feed_id'], 'weekly')
+                self.assertNotIn('start_urls', run.call_args.args[1])
+            self.call('florida_new_filings_search', {'search_query': 'A & B'})
+            self.assertIn('searchTerm=A%20%26%20B', run.call_args.args[1]['start_urls'][0])
+            run.reset_mock()
+            for args in [{}, {'city':'Miami'}, {'mode':'filings','start_date':'2026-12-01'},
+                         {'mode':'filings','search_query':'Smith'}, {'mode':'filings','filed_from':'2026-02-31'}]:
+                self.assertTrue(self.call('florida_new_filings_search', args)['isError'])
+            run.assert_not_called()
+
     def test_named_alternatives_are_public_tools(self):
         public = {tool['name'] for tool in server.TOOLS_DEFINITION}
         for tool in server.TOOLS_DEFINITION:

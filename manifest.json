@@ -3,9 +3,9 @@
   "name": "apify-scrapers",
   "display_name": "Apify Public Data & Leads",
   "icon": "icon.png",
-  "version": "1.6.3",
+  "version": "1.7.0",
   "description": "35 public-data MCP tools with optional profiles for leads, markets, government, and research.",
-  "long_description": "43 read-only tools over public data sources, each backed by an Apify Actor. Runs execute on the caller's own Apify account and are billed to it. The server itself is standard-library Python with no third-party dependencies.",
+  "long_description": "47 tools for public data, including LLC registrations from five US states. Runs and optional delivery tracking use the caller’s Apify account. Each run can incur charges.",
   "author": {
     "name": "Joseph McRell",
     "url": "https://github.com/jlucasmcrell"
@@ -107,7 +107,7 @@
     },
     {
       "name": "florida_new_filings_search",
-      "description": "Search the Florida Division of Corporations (Sunbiz) business registry by company name, returning entity name, document number, status, and entity type."
+      "description": "Search Florida Sunbiz by company name or download new domestic LLC filings by publication date, city and ZIP. Export document IDs, filing dates and addresses. Skip previously delivered IDs on scheduled runs."
     },
     {
       "name": "florida_officer_search",
@@ -232,6 +232,22 @@
     {
       "name": "substack_posts",
       "description": "Read public Substack publications and get post metadata in one call: the newest posts of each publication you name, or the posts matching keywords inside each publication's own archive search. Each row carries post id, title, subtitle, canonical URL, author, publication name/subdomain/domain, public"
+    },
+    {
+      "name": "colorado_new_llc_filings",
+      "description": "Find newly formed domestic LLCs from Colorado’s Secretary of State by formation date, principal city and ZIP. Review shared addresses before importing a Denver or Colorado Springs list into your CRM."
+    },
+    {
+      "name": "new_york_new_llc_filings",
+      "description": "Export newly formed New York domestic LLCs by date from NY DOS articles of organization. Get one record per DOS ID with filing and effective dates. Skip previously delivered entities."
+    },
+    {
+      "name": "connecticut_new_llc_filings",
+      "description": "Track domestic LLC registrations in Connecticut by registration date and business location. Foreign registrations are excluded. ZIP codes retain their leading zeros in JSON."
+    },
+    {
+      "name": "oregon_new_llc_registrations",
+      "description": "Read domestic LLCs with a principal place of business in the latest available Oregon monthly report. Agent, member and mailing rows are excluded. The report can lag. Check report_month in SUMMARY and date_filed before using a list."
     }
   ],
   "compatibility": {

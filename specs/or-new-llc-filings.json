@@ -1,0 +1,221 @@
+{
+  "actor": "or-new-llc-filings",
+  "tool": {
+    "name": "oregon_new_llc_registrations",
+    "title": "Oregon New LLC Registrations | Monthly SOS Report",
+    "description": "Read domestic LLCs with a principal place of business in the latest available Oregon monthly report. Agent, member and mailing rows are excluded. The report can lag. Check report_month in SUMMARY and date_filed before using a list.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/or-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: The latest Oregon monthly report can lag. Check date_filed.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "max_results": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10,
+          "description": "Maximum number of entity records to return and bill. Defaults to 10. At most 100 per call."
+        },
+        "name_contains": {
+          "description": "Optional case-insensitive business name fragment.",
+          "type": "string",
+          "maxLength": 120
+        },
+        "city": {
+          "description": "Exact business city, case-insensitive.",
+          "type": "string",
+          "maxLength": 100
+        },
+        "zip_code": {
+          "description": "Five digits, including any leading zeros.",
+          "type": "string",
+          "pattern": "^[0-9]{5}$"
+        },
+        "feed_id": {
+          "description": "Optional. Reuse a key for non-overlapping scheduled runs to skip delivered IDs for 93 days. Omit for a fresh export.",
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "registry_key": {
+                "title": "Registry Key",
+                "description": "Stable key combining the registry and document number.",
+                "type": "string"
+              },
+              "entity_name": {
+                "title": "Entity Name",
+                "description": "Registered business name.",
+                "type": "string"
+              },
+              "document_number": {
+                "title": "Document Number",
+                "description": "Registry ID, stored as text.",
+                "type": "string"
+              },
+              "entity_type": {
+                "title": "Entity Type",
+                "description": "Entity classification.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state_of_formation": {
+                "title": "State Of Formation",
+                "description": "Domestic registration state.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "date_filed": {
+                "title": "Date Filed",
+                "description": "State formation or registration date.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "publication_date": {
+                "title": "Publication Date",
+                "description": "Sunbiz publication file date, when applicable.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "title": "City",
+                "description": "Business address city reported by the registry.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "address_state": {
+                "title": "Address State",
+                "description": "Address state where independently supplied.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "zip_code": {
+                "title": "Zip Code",
+                "description": "Business ZIP or postal code as supplied.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "title": "Status",
+                "description": "Current status when provided.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "principal_address": {
+                "title": "Principal Address",
+                "description": "Business address from the state registry.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "shared_address_count": {
+                "title": "Shared Address Count",
+                "description": "Number of distinct IDs with the same city, state and first street line in this source window, before filters.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "source_url": {
+                "title": "Source Url",
+                "description": "Official source dataset or download guide.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "entity_name",
+              "document_number"
+            ]
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "success",
+            "empty_unverified",
+            "partial",
+            "error"
+          ]
+        },
+        "error": {
+          "type": "object"
+        },
+        "run": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "results",
+        "status"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  "payload_mapping": {
+    "max_results": {
+      "key": "max_items",
+      "transform": "int"
+    },
+    "name_contains": {
+      "key": "name_contains",
+      "transform": "identity"
+    },
+    "city": {
+      "key": "city",
+      "transform": "identity"
+    },
+    "zip_code": {
+      "key": "zip_code",
+      "transform": "identity"
+    },
+    "feed_id": {
+      "key": "feed_id",
+      "transform": "identity"
+    }
+  },
+  "fixed_payload": {},
+  "example_call": {
+    "max_results": 2
+  },
+  "verification": {
+    "run_id": "RNFEd6lu92BUiTFpK",
+    "items": 2,
+    "token": "domestic",
+    "relevant": true,
+    "note": "Two distinct registry IDs and filing dates verified in Apify on 2026-12-14."
+  },
+  "profile": "leads"
+}

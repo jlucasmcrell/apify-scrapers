@@ -1,6 +1,6 @@
 <!-- mcp-name: io.github.jlucasmcrell/apify-scrapers -->
 mcp-name: io.github.jlucasmcrell/apify-scrapers
-# Apify Public Data MCP: 43 Production Data Tools & Public Records
+# Apify Public Data MCP: 47 Production Data Tools & Public Records
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Node.js 18+](https://img.shields.io/badge/node-18+-green.svg)](https://nodejs.org/)
@@ -9,11 +9,27 @@ mcp-name: io.github.jlucasmcrell/apify-scrapers
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Smithery](https://img.shields.io/badge/Smithery-jlucasmcrell%2Fapify--scrapers-orange)](https://smithery.ai/servers/jlucasmcrell/apify-scrapers)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/jlucasmcrell/apify-scrapers)
-One MCP server gives an AI agent **43 production data extractors** - Google Maps business leads, Google News, Google Autocomplete, LinkedIn and Glassdoor jobs, SEC EDGAR, USAspending, Grants.gov, TED tenders, NHTSA recalls, FEC, EPA, ClinicalTrials.gov, openFDA, Europe PMC, GLEIF, CMS providers, Census geocoding, state business registries, contractor licences, Airbnb, YouTube, Twitch, Google Play, App Store search and charts, Apple Podcasts, Shopify product catalogs, Substack newsletters and company career boards (Greenhouse, Lever, Ashby) - each running as an Actor on your own **[Apify](https://apify.com/captainhandsome)** account. Install with `uvx apify-data-scrapers` (Claude Desktop, Cursor, any MCP client), or call the same Actors directly from Python, Node.js or no-code tools.
+One MCP server gives an AI agent **47 production data extractors** - Google Maps business leads, Google News, Google Autocomplete, LinkedIn and Glassdoor jobs, SEC EDGAR, USAspending, Grants.gov, TED tenders, NHTSA recalls, FEC, EPA, ClinicalTrials.gov, openFDA, Europe PMC, GLEIF, CMS providers, Census geocoding, state business registries, contractor licences, Airbnb, YouTube, Twitch, Google Play, App Store search and charts, Apple Podcasts, Shopify product catalogs, Substack newsletters and company career boards (Greenhouse, Lever, Ashby) - each running as an Actor on your own **[Apify](https://apify.com/captainhandsome)** account. Install with `uvx apify-data-scrapers` (Claude Desktop, Cursor, any MCP client), or call the same Actors directly from Python, Node.js or no-code tools.
 
 Each actor is built with strict schema validation, deterministic field mapping, self-healing DOM selectors, and pay-per-event pricing (per-result rates from **$0.00015**, Actor-start from **$0.0005**; the live Apify Store price is authoritative).
 
 ---
+
+## New LLC filings by state
+
+Get one record per state registry ID. The examples below request at most ten results. Each call uses your Apify account and incurs the Actor’s startup and result charges. Check the live price before scheduling.
+
+| Registry | MCP tool | Example arguments |
+|---|---|---|
+| [Florida Sunbiz](https://apify.com/captainhandsome/fl-sos-new-filings) | `florida_new_filings_search` | `{"mode":"filings","city":"Miami","days":4}` |
+| [Colorado](https://apify.com/captainhandsome/co-new-llc-filings) | `colorado_new_llc_filings` | `{"city":"Denver","days":7}` |
+| [New York](https://apify.com/captainhandsome/ny-new-llc-filings) | `new_york_new_llc_filings` | `{"days":7}` |
+| [Connecticut](https://apify.com/captainhandsome/ct-new-llc-filings) | `connecticut_new_llc_filings` | `{"city":"Stamford","days":7}` |
+| [Oregon](https://apify.com/captainhandsome/or-new-llc-filings) | `oregon_new_llc_registrations` | `{"city":"Portland"}` |
+
+Florida still accepts `{"search_query":"Smith"}`. Filings mode selects publication dates. Use `filed_from` and `filed_through` to filter actual filing dates within those files. Oregon supplies a monthly report that can lag. New York covers a rolling processing window and omits filer addresses.
+
+For repeat deliveries, add a distinct `feed_id` per territory and run sequentially. IDs persist in your named key-value store. Runs skip previously delivered IDs for 93 days. Repeat a capped window before it expires. Use your registry key to reconcile interrupted runs.
 
 ## Runtime contract and spending control
 

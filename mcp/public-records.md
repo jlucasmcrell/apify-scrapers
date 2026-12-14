@@ -6,11 +6,19 @@ permalink: /mcp/public-records/
 ---
 # MCP server for public records: business registries, licences and providers
 
-This MCP server for public records gives an AI agent these tools: `us_business_entity_search`, `alabama_business_search`, `florida_new_filings_search`, `florida_officer_search`, `california_contractor_license_search`, `us_contractor_license_search`, `gleif_lei_search`, `french_company_search`, and `cms_healthcare_provider_search`. Each runs as an Apify Actor on the reader's own account, so a free plan works. These are part of [Apify Public Data MCP](/), which exposes 30 tools in total.
+Find newly registered LLCs in Florida, Colorado, New York, Connecticut and Oregon. You can also check existing business names, officers, contractor licenses, LEIs and healthcare providers. Each tool runs on your Apify account as part of the [Apify Public Data MCP](/) catalog.
+
+For a recurring export, choose a separate `feed_id` for each territory and run one job at a time. Your Apify storage remembers IDs for 93 days. Repeat a capped window before it expires and use `registry_key` to reconcile interrupted exports. Omit the key to replay a window. A high `shared_address_count` can indicate a shared office. It does not invalidate individual registrations.
 
 For a repeatable watchlist rather than a one-off lookup, follow the [CMS healthcare-provider change-monitoring tutorial](/tutorials/monitor-healthcare-provider-changes/).
 
 ## What an agent can ask
+
+- "Which domestic LLCs appeared in Miami in the past four calendar days?" -> florida_new_filings_search(mode="filings", city="Miami", days=4)
+- "List up to ten new Denver LLCs." -> colorado_new_llc_filings(city="Denver", days=7)
+- "Find New York articles of organization." -> new_york_new_llc_filings(days=7)
+- "Find registrations in Stamford." -> connecticut_new_llc_filings(city="Stamford")
+- "Show the most recent published report for Portland." -> oregon_new_llc_registrations(city="Portland")
 
 - "Is Acme LLC registered in Florida?" -> florida_new_filings_search(search_query="Acme LLC")
 - "Which Florida companies list Jane Doe as an officer?" -> florida_officer_search(search_query="Doe")
@@ -57,23 +65,55 @@ Store listing: [Apify Store](https://apify.com/captainhandsome/al-business-entit
 
 Not for: other states or officer search.
 
-### florida_new_filings_search - Florida Sunbiz Business Entity Search
+### florida_new_filings_search - Florida Sunbiz Business Entity Search - New LLC Filings
 
-Searches Florida Sunbiz by company name.
+Search Florida Sunbiz by company name or download new domestic LLC filings by publication date, city and ZIP. Export document IDs, filing dates and addresses. Skip previously delivered IDs on scheduled runs.
 
-| Argument | Required | What it does |
-|---|---|---|
-| search_query | Yes | Florida business name. |
-| max_results | No | Records to bill; default: 10. |
-| include_details | No | Adds date filed, EIN, agent; default: false. |
+Use search_query for a name lookup. Set mode to filings for published files. The publication window can extend beyond filed_from and filed_through to include late entries. Use max_results to cap the call at 1 to 100 rows.
 
-Returns: entity_name, document_number, status, entity_type, date_filed, fei_ein, registered_agent, principal_address
+Returns: entity_name, document_number, status, entity_type, date_filed, fei_ein, state_of_formation, principal_address, mailing_address, registered_agent, registered_agent_address, officers, last_event, last_event_date, last_annual_report_year, last_annual_report_date, registry_key, publication_date, city, address_state, zip_code, shared_address_count, source_url
 
-Price: $0.003 per result plus $0.001 Actor-start per run (free-tier price; 10-30% lower on paid Apify plans)
+The base price is $0.003 per result plus $0.001 Actor-start per GB of allocated memory, with a one-GB minimum. [Open the Actor in Apify](https://apify.com/captainhandsome/fl-sos-new-filings)
 
-Store listing: [Apify Store](https://apify.com/captainhandsome/fl-sos-new-filings)
+### colorado_new_llc_filings - Colorado New LLC Filings by City & ZIP | Colorado SOS
 
-Not for: officer search or other states.
+Find newly formed domestic LLCs from Colorado’s Secretary of State by formation date, principal city and ZIP. Review shared addresses before importing a Denver or Colorado Springs list into your CRM.
+
+Choose a rolling window with days or set both start_date and end_date. Filter by city or five-digit ZIP. Use max_results to cap the call at 1 to 100 rows.
+
+Returns: registry_key, entity_name, document_number, entity_type, state_of_formation, date_filed, publication_date, city, address_state, zip_code, status, principal_address, shared_address_count, source_url
+
+The base price is $0.003 per result plus $0.001 Actor-start per GB of allocated memory, with a one-GB minimum. [Open the Actor in Apify](https://apify.com/captainhandsome/co-new-llc-filings)
+
+### new_york_new_llc_filings - New York New LLC Filings | NY DOS Articles of Organization
+
+Export newly formed New York domestic LLCs by date from NY DOS articles of organization. Get one record per DOS ID with filing and effective dates. Skip previously delivered entities.
+
+The state feed covers 30 processing days. A filer may be an intermediary, so no business address is inferred. Use max_results to cap the call at 1 to 100 rows.
+
+Returns: registry_key, entity_name, document_number, entity_type, state_of_formation, date_filed, source_url, filing_id, effective_date
+
+The base price is $0.003 per result plus $0.001 Actor-start per GB of allocated memory, with a one-GB minimum. [Open the Actor in Apify](https://apify.com/captainhandsome/ny-new-llc-filings)
+
+### connecticut_new_llc_filings - Connecticut New LLC Filings | CT Business Registry
+
+Track domestic LLC registrations in Connecticut by registration date and business location. Foreign registrations are excluded. ZIP codes retain their leading zeros in JSON.
+
+Choose a rolling window with days or set both start_date and end_date. Filter by city or five-digit ZIP. Use max_results to cap the call at 1 to 100 rows.
+
+Returns: registry_key, entity_name, document_number, entity_type, state_of_formation, date_filed, publication_date, city, address_state, zip_code, status, principal_address, shared_address_count, source_url
+
+The base price is $0.003 per result plus $0.001 Actor-start per GB of allocated memory, with a one-GB minimum. [Open the Actor in Apify](https://apify.com/captainhandsome/ct-new-llc-filings)
+
+### oregon_new_llc_registrations - Oregon New LLC Registrations | Monthly SOS Report
+
+Read domestic LLCs with a principal place of business in the latest available Oregon monthly report. Agent, member and mailing rows are excluded. The report can lag. Check report_month in SUMMARY and date_filed before using a list.
+
+This report can lag by a month or more. Inspect date_filed before relying on freshness. Use max_results to cap the call at 1 to 100 rows.
+
+Returns: registry_key, entity_name, document_number, entity_type, state_of_formation, date_filed, publication_date, city, address_state, zip_code, status, principal_address, shared_address_count, source_url
+
+The base price is $0.003 per result plus $0.001 Actor-start per GB of allocated memory, with a one-GB minimum. [Open the Actor in Apify](https://apify.com/captainhandsome/or-new-llc-filings)
 
 ### florida_officer_search - Florida Sunbiz Officer and Registered Agent Search
 
@@ -229,7 +269,7 @@ The server is a Python stdio MCP server published on PyPI as `apify-data-scraper
 - [/mcp/google-maps/](/mcp/google-maps/)
 - [/mcp/job-search/](/mcp/job-search/)
 - [/mcp/government-data/](/mcp/government-data/)
-- [/](/) - home page, all 30 tools
+- [/](/) - home page, all 47 tools
 
 ## FAQ
 

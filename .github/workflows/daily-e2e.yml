@@ -15,6 +15,11 @@ on:
   schedule:
     - cron: "45 13 * * *"   # 13:45 UTC = 08:45 US Eastern (standard time), daily
   workflow_dispatch:        # "Run workflow" button for an on-demand check
+    inputs:
+      registries_only:
+        description: "Test just the five LLC feeds"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,9 +47,14 @@ jobs:
             echo "::error::Repository secret APIFY_TOKEN is not set (Settings > Secrets and variables > Actions)."
             exit 1
           fi
-      - name: Call every tool through the MCP server
+      - name: Call tools through the MCP server
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           APIFY_MAX_CHARGE_USD: '0.10'
           PYTHONIOENCODING: utf-8
-        run: python scripts/e2e_tools.py
+        run: |
+          if [ "${{ inputs.registries_only }}" = "true" ]; then
+            python scripts/e2e_tools.py florida_new_filings_search colorado_new_llc_filings new_york_new_llc_filings connecticut_new_llc_filings oregon_new_llc_registrations
+          else
+            python scripts/e2e_tools.py
+          fi
