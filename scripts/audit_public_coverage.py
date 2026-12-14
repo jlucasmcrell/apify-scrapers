@@ -11,6 +11,10 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
+import subprocess
+import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -67,6 +71,23 @@ def store_items(username: str, *, agentic_only: bool = False) -> list[dict]:
     return data.get("items") or []
 
 
+def check_public_api(username, slug):
+    """The Store index lags publication. Verify direct access without owner credentials."""
+    path = urllib.parse.quote(username + '~' + slug, safe='')
+    try:
+        with urllib.request.urlopen('https://api.apify.com/v2/acts/' + path, timeout=30) as response:
+            actor = json.load(response)['data']
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403, 404):
+            return False
+        raise
+    return (actor.get('isPublic') is True and actor.get('username') == username
+            and actor.get('name') == slug and not actor.get('isDeprecated')
+            and actor.get('notice') in ('NONE', None)
+            and actor.get('actorPermissionLevel') == 'LIMITED_PERMISSIONS'
+            and bool(actor.get('taggedBuilds', {}).get('latest', {}).get('buildId')))
+
+
 def audit(username: str) -> dict:
     actors = actor_map()
     defined = set(actors.values())
@@ -76,17 +97,19 @@ def audit(username: str) -> dict:
     agentic = {
         item["name"] for item in store_items(username, agentic_only=True)
     }
-    public_tools = defined & public
+    direct = {slug for slug in (defined - public) & specs if check_public_api(username, slug)}
+    public_tools = defined & (public | direct)
     return {
         "username": username,
         "mcp_tool_count": len(actors),
-        "public_actor_count": len(public),
+        "public_actor_count": len(public | direct),
+        "direct_public_tools_pending_mcp_check": sorted(direct),
         "public_mcp_tool_count": len(public_tools),
         "agentic_public_mcp_tool_count": len(public_tools & agentic),
-        "mcp_tools_with_private_actors": sorted(defined - public),
+        "mcp_tools_with_private_actors": sorted(defined - public - direct),
         "public_actors_without_mcp_tools": sorted(public - defined),
         "verified_specs_without_mcp_tools": sorted(specs - defined),
-        "public_mcp_tools_not_agentic": sorted(public_tools - agentic),
+        "public_mcp_tools_not_agentic": sorted((defined & public) - agentic),
     }
 
 
@@ -108,12 +131,37 @@ def main() -> int:
     parser.add_argument("--username", default="captainhandsome")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--require-release-ready", action="store_true")
+    parser.add_argument("--check-direct-mcp", action="store_true",
+                        help="Start capped MCP smoke runs for verified public Actors still absent from Store search.")
     args = parser.parse_args()
 
     report = audit(args.username)
+    pending = report['direct_public_tools_pending_mcp_check']
+    if pending and args.check_direct_mcp:
+        if len(pending) > 5:
+            raise RuntimeError("Review Store availability before running more than five direct checks.")
+        from unittest.mock import patch
+        sys.path.insert(0, str(ROOT))
+        import mcp_server
+        from e2e_tools import CASES
+        names = []
+        for slug in pending:
+            spec = json.loads((ROOT / 'specs' / (slug + '.json')).read_text(encoding='utf-8'))
+            name = spec['tool']['name']
+            with patch.object(mcp_server, 'run_actor_sync', return_value=[]) as run:
+                mcp_server.handle_request({'id':1, 'method':'tools/call',
+                    'params':{'name':name,'arguments':CASES[name][0]}})
+                if run.call_count != 1 or run.call_args.args[0] != args.username + '/' + slug:
+                    raise RuntimeError(f'Unexpected tool mapping for {slug}')
+            names.append(name)
+        subprocess.run([sys.executable, str(ROOT / "scripts/e2e_tools.py"), *names], check=True,
+                       env={**os.environ, 'APIFY_MAX_CHARGE_USD':'0.10','E2E_RETRIES':'0'})
+        report['direct_mcp_verified'] = pending
+        report['direct_public_tools_pending_mcp_check'] = []
     report["held_public_actors"] = {a: r for a, r in HELD_PUBLIC.items() if a in report["public_actors_without_mcp_tools"]}
     blockers = (
         report["mcp_tools_with_private_actors"]
+        + report['direct_public_tools_pending_mcp_check']
         + [a for a in report["public_actors_without_mcp_tools"] if a not in HELD_PUBLIC]
         + sorted((set(report["verified_specs_without_mcp_tools"]) & set(report["public_actors_without_mcp_tools"])) - set(HELD_PUBLIC))
         + report["public_mcp_tools_not_agentic"]
@@ -130,11 +178,13 @@ def main() -> int:
         )
         for key in (
             "mcp_tools_with_private_actors",
+            "direct_public_tools_pending_mcp_check",
+            "direct_mcp_verified",
             "public_actors_without_mcp_tools",
             "verified_specs_without_mcp_tools",
             "public_mcp_tools_not_agentic",
         ):
-            if report[key]:
+            if report.get(key):
                 print(f"{key}: {', '.join(report[key])}")
         print(f"release_ready: {report['release_ready']}")
 

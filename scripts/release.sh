@@ -27,7 +27,8 @@ cd "$REPO" || exit 1
 grep -q "version=\"$V\"" setup.py || { echo "ABORT: setup.py is not at $V"; exit 2; }
 
 echo "=== 0. public availability gate ==="
-python scripts/audit_public_coverage.py --require-release-ready || exit 2
+APIFY_TOKEN="$(grep '^APIFY_TOKEN=' "$ENV" | cut -d= -f2-)" \
+    python scripts/audit_public_coverage.py --require-release-ready --check-direct-mcp || exit 2
 
 python -m unittest discover -s tests -q
 python scripts/site/lint_pages.py
