@@ -26,6 +26,8 @@ from concurrent.futures import ThreadPoolExecutor
 APIFY_API_BASE = "https://api.apify.com/v2"
 
 ACTORS = {
+    "iowa_new_llc_filings": "captainhandsome/ia-new-llc-filings",
+    "pennsylvania_new_llc_filings": "captainhandsome/pa-new-llc-filings",
     "oregon_new_llc_registrations": "captainhandsome/or-new-llc-filings",
     "connecticut_new_llc_filings": "captainhandsome/ct-new-llc-filings",
     "new_york_new_llc_filings": "captainhandsome/ny-new-llc-filings",
@@ -10084,11 +10086,384 @@ TOOLS_DEFINITION = [
                      'destructiveHint': False,
                      'idempotentHint': False,
                      'openWorldHint': True}},
+    {'name': 'pennsylvania_new_llc_filings',
+     'title': 'Pennsylvania New LLC Filings | PA Business Registrations',
+     'description': 'Find recent domestic LLCs in Pennsylvania’s active registration snapshot by creation date, '
+                    'city and ZIP. Get one result per filing number.\n'
+                    '\n'
+                    'Behavioral Transparency:\n'
+                    "- Execution: Calls 'captainhandsome/pa-new-llc-filings' on Apify with the caller's "
+                    'APIFY_TOKEN.\n'
+                    '- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the '
+                    "caller's storage for repeat exports.\n"
+                    '- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and '
+                    'per-result charges.\n'
+                    '\n'
+                    'Usage Guidelines:\n'
+                    '- When to use: Active registrations by creation date, updated monthly. Multiple parties '
+                    'collapse to one filing.\n'
+                    '- When NOT to use: These records do not confirm ownership, telephone numbers or business '
+                    'activity.\n'
+                    "- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
+     'inputSchema': {'type': 'object',
+                     'properties': {'max_results': {'type': 'integer',
+                                                    'minimum': 1,
+                                                    'maximum': 100,
+                                                    'default': 10,
+                                                    'description': 'Maximum number of entity records to return and '
+                                                                   'bill. Defaults to 10. At most 100 per call.'},
+                                    'days': {'description': 'Calendar days including today, based on creation '
+                                                            'date. Dates override this window. Allow time for '
+                                                            'source updates.',
+                                             'type': 'integer',
+                                             'default': 45,
+                                             'minimum': 1,
+                                             'maximum': 60},
+                                    'start_date': {'description': 'Inclusive YYYY-MM-DD. Supply both dates for a '
+                                                                  'fixed window, or leave both blank.',
+                                                   'type': 'string',
+                                                   'pattern': '^\\d{4}-\\d{2}-\\d{2}$'},
+                                    'end_date': {'description': 'Inclusive YYYY-MM-DD. Supply both dates for a '
+                                                                'fixed window, or leave both blank.',
+                                                 'type': 'string',
+                                                 'pattern': '^\\d{4}-\\d{2}-\\d{2}$'},
+                                    'name_contains': {'description': 'Optional case-insensitive business name '
+                                                                     'fragment.',
+                                                      'type': 'string',
+                                                      'maxLength': 120},
+                                    'city': {'description': 'Exact registration city, case-insensitive.',
+                                             'type': 'string',
+                                             'maxLength': 100},
+                                    'zip_code': {'description': 'Five digits, including any leading zeros.',
+                                                 'type': 'string',
+                                                 'pattern': '^[0-9]{5}$'},
+                                    'feed_id': {'description': 'Optional. Reuse a key for non-overlapping '
+                                                               'scheduled runs to skip delivered IDs for 93 days. '
+                                                               'Omit for a fresh export.',
+                                                'type': 'string',
+                                                'maxLength': 80}},
+                     'required': [],
+                     'additionalProperties': False},
+     'outputSchema': {'type': 'object',
+                      'properties': {'results': {'type': 'array',
+                                                 'items': {'type': 'object',
+                                                           'properties': {'registry_key': {'title': 'Registry Key',
+                                                                                           'description': 'Stable '
+                                                                                                          'key '
+                                                                                                          'combining '
+                                                                                                          'the '
+                                                                                                          'registry '
+                                                                                                          'and '
+                                                                                                          'document '
+                                                                                                          'number.',
+                                                                                           'type': 'string'},
+                                                                          'entity_name': {'title': 'Entity Name',
+                                                                                          'description': 'Registered '
+                                                                                                         'business '
+                                                                                                         'name.',
+                                                                                          'type': 'string'},
+                                                                          'document_number': {'title': 'Document '
+                                                                                                       'Number',
+                                                                                              'description': 'Registry '
+                                                                                                             'ID, '
+                                                                                                             'stored '
+                                                                                                             'as '
+                                                                                                             'text.',
+                                                                                              'type': 'string'},
+                                                                          'entity_type': {'title': 'Entity Type',
+                                                                                          'description': 'Entity '
+                                                                                                         'classification.',
+                                                                                          'type': ['string',
+                                                                                                   'null']},
+                                                                          'state_of_formation': {'title': 'State '
+                                                                                                          'Of '
+                                                                                                          'Formation',
+                                                                                                 'description': 'Domestic '
+                                                                                                                'registration '
+                                                                                                                'state.',
+                                                                                                 'type': ['string',
+                                                                                                          'null']},
+                                                                          'date_filed': {'title': 'Date Filed',
+                                                                                         'description': 'Source '
+                                                                                                        'creation '
+                                                                                                        'date.',
+                                                                                         'type': ['string',
+                                                                                                  'null']},
+                                                                          'city': {'title': 'City',
+                                                                                   'description': 'City from the '
+                                                                                                  'registration '
+                                                                                                  'address.',
+                                                                                   'type': ['string', 'null']},
+                                                                          'address_state': {'title': 'Address '
+                                                                                                     'State',
+                                                                                            'description': 'Address '
+                                                                                                           'state '
+                                                                                                           'where '
+                                                                                                           'independently '
+                                                                                                           'supplied.',
+                                                                                            'type': ['string',
+                                                                                                     'null']},
+                                                                          'zip_code': {'title': 'Zip Code',
+                                                                                       'description': 'Business '
+                                                                                                      'ZIP or '
+                                                                                                      'postal code '
+                                                                                                      'as '
+                                                                                                      'supplied.',
+                                                                                       'type': ['string', 'null']},
+                                                                          'status': {'title': 'Status',
+                                                                                     'description': 'Status in '
+                                                                                                    'this source '
+                                                                                                    'only. Check '
+                                                                                                    'the registry '
+                                                                                                    'for legal '
+                                                                                                    'standing.',
+                                                                                     'type': ['string', 'null']},
+                                                                          'shared_address_count': {'title': 'Shared '
+                                                                                                            'Address '
+                                                                                                            'Count',
+                                                                                                   'description': 'Number '
+                                                                                                                  'of '
+                                                                                                                  'distinct '
+                                                                                                                  'IDs '
+                                                                                                                  'with '
+                                                                                                                  'the '
+                                                                                                                  'same '
+                                                                                                                  'city, '
+                                                                                                                  'state '
+                                                                                                                  'and '
+                                                                                                                  'first '
+                                                                                                                  'street '
+                                                                                                                  'line '
+                                                                                                                  'in '
+                                                                                                                  'this '
+                                                                                                                  'source '
+                                                                                                                  'window, '
+                                                                                                                  'before '
+                                                                                                                  'filters.',
+                                                                                                   'type': ['integer',
+                                                                                                            'null']},
+                                                                          'source_url': {'title': 'Source Url',
+                                                                                         'description': 'Official '
+                                                                                                        'source '
+                                                                                                        'dataset '
+                                                                                                        'or '
+                                                                                                        'download '
+                                                                                                        'guide.',
+                                                                                         'type': ['string',
+                                                                                                  'null']},
+                                                                          'registration_address': {'title': 'Registration '
+                                                                                                            'Address',
+                                                                                                   'description': 'Reported '
+                                                                                                                  'registration '
+                                                                                                                  'address.',
+                                                                                                   'type': ['string',
+                                                                                                            'null']}},
+                                                           'required': ['entity_name', 'document_number']}},
+                                     'status': {'type': 'string',
+                                                'enum': ['success', 'empty_unverified', 'partial', 'error']},
+                                     'error': {'type': 'object'},
+                                     'run': {'type': 'object'}},
+                      'required': ['results', 'status']},
+     'annotations': {'readOnlyHint': False,
+                     'destructiveHint': False,
+                     'idempotentHint': False,
+                     'openWorldHint': True}},
+    {'name': 'iowa_new_llc_filings',
+     'title': 'Iowa New LLC Filings by City & ZIP | Active Iowa LLCs',
+     'description': 'Track newly effective domestic Iowa LLCs by date, home office city and ZIP in the Iowa '
+                    'Secretary of State’s active business snapshot.\n'
+                    '\n'
+                    'Behavioral Transparency:\n'
+                    "- Execution: Calls 'captainhandsome/ia-new-llc-filings' on Apify with the caller's "
+                    'APIFY_TOKEN.\n'
+                    '- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the '
+                    "caller's storage for repeat exports.\n"
+                    '- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and '
+                    'per-result charges.\n'
+                    '\n'
+                    'Usage Guidelines:\n'
+                    '- When to use: Active LLCs by effective date in a monthly snapshot. Check the home office '
+                    'fields.\n'
+                    '- When NOT to use: These records do not confirm ownership, telephone numbers or business '
+                    'activity.\n'
+                    "- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
+     'inputSchema': {'type': 'object',
+                     'properties': {'max_results': {'type': 'integer',
+                                                    'minimum': 1,
+                                                    'maximum': 100,
+                                                    'default': 10,
+                                                    'description': 'Maximum number of entity records to return and '
+                                                                   'bill. Defaults to 10. At most 100 per call.'},
+                                    'days': {'description': 'Calendar days including today, based on effective '
+                                                            'date. Dates override this window. Allow time for '
+                                                            'source updates.',
+                                             'type': 'integer',
+                                             'default': 45,
+                                             'minimum': 1,
+                                             'maximum': 60},
+                                    'start_date': {'description': 'Inclusive YYYY-MM-DD. Supply both dates for a '
+                                                                  'fixed window, or leave both blank.',
+                                                   'type': 'string',
+                                                   'pattern': '^\\d{4}-\\d{2}-\\d{2}$'},
+                                    'end_date': {'description': 'Inclusive YYYY-MM-DD. Supply both dates for a '
+                                                                'fixed window, or leave both blank.',
+                                                 'type': 'string',
+                                                 'pattern': '^\\d{4}-\\d{2}-\\d{2}$'},
+                                    'name_contains': {'description': 'Optional case-insensitive business name '
+                                                                     'fragment.',
+                                                      'type': 'string',
+                                                      'maxLength': 120},
+                                    'city': {'description': 'Exact home office city, case-insensitive.',
+                                             'type': 'string',
+                                             'maxLength': 100},
+                                    'zip_code': {'description': 'Five digits, including any leading zeros.',
+                                                 'type': 'string',
+                                                 'pattern': '^[0-9]{5}$'},
+                                    'feed_id': {'description': 'Optional. Reuse a key for non-overlapping '
+                                                               'scheduled runs to skip delivered IDs for 93 days. '
+                                                               'Omit for a fresh export.',
+                                                'type': 'string',
+                                                'maxLength': 80}},
+                     'required': [],
+                     'additionalProperties': False},
+     'outputSchema': {'type': 'object',
+                      'properties': {'results': {'type': 'array',
+                                                 'items': {'type': 'object',
+                                                           'properties': {'registry_key': {'title': 'Registry Key',
+                                                                                           'description': 'Stable '
+                                                                                                          'key '
+                                                                                                          'combining '
+                                                                                                          'the '
+                                                                                                          'registry '
+                                                                                                          'and '
+                                                                                                          'document '
+                                                                                                          'number.',
+                                                                                           'type': 'string'},
+                                                                          'entity_name': {'title': 'Entity Name',
+                                                                                          'description': 'Registered '
+                                                                                                         'business '
+                                                                                                         'name.',
+                                                                                          'type': 'string'},
+                                                                          'document_number': {'title': 'Document '
+                                                                                                       'Number',
+                                                                                              'description': 'Registry '
+                                                                                                             'ID, '
+                                                                                                             'stored '
+                                                                                                             'as '
+                                                                                                             'text.',
+                                                                                              'type': 'string'},
+                                                                          'entity_type': {'title': 'Entity Type',
+                                                                                          'description': 'Entity '
+                                                                                                         'classification.',
+                                                                                          'type': ['string',
+                                                                                                   'null']},
+                                                                          'state_of_formation': {'title': 'State '
+                                                                                                          'Of '
+                                                                                                          'Formation',
+                                                                                                 'description': 'Domestic '
+                                                                                                                'registration '
+                                                                                                                'state.',
+                                                                                                 'type': ['string',
+                                                                                                          'null']},
+                                                                          'date_filed': {'title': 'Date Filed',
+                                                                                         'description': 'Source '
+                                                                                                        'effective '
+                                                                                                        'date.',
+                                                                                         'type': ['string',
+                                                                                                  'null']},
+                                                                          'city': {'title': 'City',
+                                                                                   'description': 'City from the '
+                                                                                                  'home office '
+                                                                                                  'address.',
+                                                                                   'type': ['string', 'null']},
+                                                                          'address_state': {'title': 'Address '
+                                                                                                     'State',
+                                                                                            'description': 'Address '
+                                                                                                           'state '
+                                                                                                           'where '
+                                                                                                           'independently '
+                                                                                                           'supplied.',
+                                                                                            'type': ['string',
+                                                                                                     'null']},
+                                                                          'zip_code': {'title': 'Zip Code',
+                                                                                       'description': 'Business '
+                                                                                                      'ZIP or '
+                                                                                                      'postal code '
+                                                                                                      'as '
+                                                                                                      'supplied.',
+                                                                                       'type': ['string', 'null']},
+                                                                          'status': {'title': 'Status',
+                                                                                     'description': 'Status in '
+                                                                                                    'this source '
+                                                                                                    'only. Check '
+                                                                                                    'the registry '
+                                                                                                    'for legal '
+                                                                                                    'standing.',
+                                                                                     'type': ['string', 'null']},
+                                                                          'shared_address_count': {'title': 'Shared '
+                                                                                                            'Address '
+                                                                                                            'Count',
+                                                                                                   'description': 'Number '
+                                                                                                                  'of '
+                                                                                                                  'distinct '
+                                                                                                                  'IDs '
+                                                                                                                  'with '
+                                                                                                                  'the '
+                                                                                                                  'same '
+                                                                                                                  'city, '
+                                                                                                                  'state '
+                                                                                                                  'and '
+                                                                                                                  'first '
+                                                                                                                  'street '
+                                                                                                                  'line '
+                                                                                                                  'in '
+                                                                                                                  'this '
+                                                                                                                  'source '
+                                                                                                                  'window, '
+                                                                                                                  'before '
+                                                                                                                  'filters.',
+                                                                                                   'type': ['integer',
+                                                                                                            'null']},
+                                                                          'source_url': {'title': 'Source Url',
+                                                                                         'description': 'Official '
+                                                                                                        'source '
+                                                                                                        'dataset '
+                                                                                                        'or '
+                                                                                                        'download '
+                                                                                                        'guide.',
+                                                                                         'type': ['string',
+                                                                                                  'null']},
+                                                                          'principal_address': {'title': 'Principal '
+                                                                                                         'Address',
+                                                                                                'description': 'Reported '
+                                                                                                               'home '
+                                                                                                               'office '
+                                                                                                               'address.',
+                                                                                                'type': ['string',
+                                                                                                         'null']},
+                                                                          'attribution': {'title': 'Attribution',
+                                                                                          'description': 'Source, '
+                                                                                                         'license '
+                                                                                                         'and '
+                                                                                                         'adaptations.',
+                                                                                          'type': 'string'}},
+                                                           'required': ['entity_name', 'document_number']}},
+                                     'status': {'type': 'string',
+                                                'enum': ['success', 'empty_unverified', 'partial', 'error']},
+                                     'error': {'type': 'object'},
+                                     'run': {'type': 'object'}},
+                      'required': ['results', 'status']},
+     'annotations': {'readOnlyHint': False,
+                     'destructiveHint': False,
+                     'idempotentHint': False,
+                     'openWorldHint': True}},
 ]
 
 
 TOOL_PROFILES = {
     'leads': [
+        'iowa_new_llc_filings',
+        'pennsylvania_new_llc_filings',
         'oregon_new_llc_registrations',
         'connecticut_new_llc_filings',
         'new_york_new_llc_filings',
@@ -10388,7 +10763,7 @@ def active_prompts():
             if required[prompt["name"]] in ACTIVE_TOOL_NAMES]
 
 
-REGISTRY_FEEDS = ('florida_new_filings_search', 'colorado_new_llc_filings', 'new_york_new_llc_filings', 'connecticut_new_llc_filings', 'oregon_new_llc_registrations')
+REGISTRY_FEEDS = ('florida_new_filings_search', 'colorado_new_llc_filings', 'new_york_new_llc_filings', 'connecticut_new_llc_filings', 'oregon_new_llc_registrations', 'pennsylvania_new_llc_filings', 'iowa_new_llc_filings')
 
 def validate_registry_input(name, args):
     from datetime import date
@@ -10412,7 +10787,7 @@ def validate_registry_input(name, args):
         if start and end:
             if start > end:
                 raise ToolFailure("INVALID_INPUT", "Dates must be in chronological order.")
-            maximum = 14 if name == "florida_new_filings_search" else 30
+            maximum = {"florida_new_filings_search": 14, "iowa_new_llc_filings": 60, "pennsylvania_new_llc_filings": 60}.get(name, 30)
             if a == "start_date" and (end - start).days >= maximum:
                 raise ToolFailure("INVALID_INPUT", f"Choose a window of at most {maximum} days.")
 
@@ -10982,6 +11357,40 @@ def handle_request(req):
                 if _zip_code is not None: _payload["zip_code"] = _zip_code
                 if _feed_id is not None: _payload["feed_id"] = _feed_id
                 data = run_actor_sync(ACTORS["oregon_new_llc_registrations"], _payload)
+            elif tool_name == "pennsylvania_new_llc_filings":
+                _max_results = tool_args.get("max_results", 10)
+                _days = tool_args.get("days", 45)
+                _start_date = tool_args.get("start_date")
+                _end_date = tool_args.get("end_date")
+                _name_contains = tool_args.get("name_contains")
+                _city = tool_args.get("city")
+                _zip_code = tool_args.get("zip_code")
+                _feed_id = tool_args.get("feed_id")
+                _payload = {"max_items": min(int(_max_results or 10), 100), "days": _days}
+                if _start_date is not None: _payload["start_date"] = _start_date
+                if _end_date is not None: _payload["end_date"] = _end_date
+                if _name_contains is not None: _payload["name_contains"] = _name_contains
+                if _city is not None: _payload["city"] = _city
+                if _zip_code is not None: _payload["zip_code"] = _zip_code
+                if _feed_id is not None: _payload["feed_id"] = _feed_id
+                data = run_actor_sync(ACTORS["pennsylvania_new_llc_filings"], _payload)
+            elif tool_name == "iowa_new_llc_filings":
+                _max_results = tool_args.get("max_results", 10)
+                _days = tool_args.get("days", 45)
+                _start_date = tool_args.get("start_date")
+                _end_date = tool_args.get("end_date")
+                _name_contains = tool_args.get("name_contains")
+                _city = tool_args.get("city")
+                _zip_code = tool_args.get("zip_code")
+                _feed_id = tool_args.get("feed_id")
+                _payload = {"max_items": min(int(_max_results or 10), 100), "days": _days}
+                if _start_date is not None: _payload["start_date"] = _start_date
+                if _end_date is not None: _payload["end_date"] = _end_date
+                if _name_contains is not None: _payload["name_contains"] = _name_contains
+                if _city is not None: _payload["city"] = _city
+                if _zip_code is not None: _payload["zip_code"] = _zip_code
+                if _feed_id is not None: _payload["feed_id"] = _feed_id
+                data = run_actor_sync(ACTORS["iowa_new_llc_filings"], _payload)
             elif tool_name == "florida_new_filings_search":
                 _search_query = tool_args.get("search_query")
                 _max_results = tool_args.get("max_results", 10)

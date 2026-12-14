@@ -6,11 +6,18 @@ permalink: /mcp/public-records/
 ---
 # MCP server for public records: business registries, licences and providers
 
-Find newly registered LLCs in Florida, Colorado, New York, Connecticut and Oregon. You can also check existing business names, officers, contractor licenses, LEIs and healthcare providers. Each tool runs on your Apify account as part of the [Apify Public Data MCP](/) catalog.
+Find newly registered LLCs in the supported US states. You can also check existing business names, officers, contractor licenses, LEIs and healthcare providers. Each tool runs on your Apify account as part of the [Apify Public Data MCP](/) catalog.
 
 For a recurring export, choose a separate `feed_id` for each territory and run one job at a time. Your Apify storage remembers IDs for 93 days. Repeat a capped window before it expires and use `registry_key` to reconcile interrupted exports. Omit the key to replay a window. A high `shared_address_count` can indicate a shared office. It does not invalidate individual registrations.
 
 For a repeatable watchlist rather than a one-off lookup, follow the [CMS healthcare-provider change-monitoring tutorial](/tutorials/monitor-healthcare-provider-changes/).
+
+## Additional domestic LLC feeds
+
+| Official data via Apify | MCP tool | Coverage |
+|---|---|---|
+| [Pennsylvania](https://apify.com/captainhandsome/pa-new-llc-filings) | `pennsylvania_new_llc_filings` | Active registrations by creation date, updated monthly. Multiple parties collapse to one filing. |
+| [Iowa](https://apify.com/captainhandsome/ia-new-llc-filings) | `iowa_new_llc_filings` | Active LLCs by effective date in a monthly snapshot. Check the home office fields. |
 
 ## What an agent can ask
 
@@ -269,7 +276,7 @@ The server is a Python stdio MCP server published on PyPI as `apify-data-scraper
 - [/mcp/google-maps/](/mcp/google-maps/)
 - [/mcp/job-search/](/mcp/job-search/)
 - [/mcp/government-data/](/mcp/government-data/)
-- [/](/) - home page, all 47 tools
+- [/](/) - home page, all 49 tools
 
 ## FAQ
 

@@ -138,8 +138,8 @@ def main() -> int:
     report = audit(args.username)
     pending = report['direct_public_tools_pending_mcp_check']
     if pending and args.check_direct_mcp:
-        if len(pending) > 5:
-            raise RuntimeError("Review Store availability before running more than five direct checks.")
+        if len(pending) > 10:
+            raise RuntimeError("Review Store availability before running more than ten direct checks.")
         from unittest.mock import patch
         sys.path.insert(0, str(ROOT))
         import mcp_server

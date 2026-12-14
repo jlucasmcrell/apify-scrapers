@@ -1943,5 +1943,156 @@
       "store_title": "Oregon New LLC Registrations | Monthly SOS Report",
       "store_url": "https://apify.com/captainhandsome/or-new-llc-filings"
     }
+  },
+  {
+    "tool": "pennsylvania_new_llc_filings",
+    "title": "Pennsylvania New LLC Filings | PA Business Registrations",
+    "actor": "captainhandsome/pa-new-llc-filings",
+    "summary": "Find recent domestic LLCs in Pennsylvania’s active registration snapshot by creation date, city and ZIP. Get one result per filing number.",
+    "description": "Find recent domestic LLCs in Pennsylvania’s active registration snapshot by creation date, city and ZIP. Get one result per filing number.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/pa-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: Active registrations by creation date, updated monthly. Multiple parties collapse to one filing.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
+    "args": {
+      "max_results": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 10,
+        "description": "Maximum number of entity records to return and bill. Defaults to 10. At most 100 per call."
+      },
+      "days": {
+        "description": "Calendar days including today, based on creation date. Dates override this window. Allow time for source updates.",
+        "type": "integer",
+        "default": 45,
+        "minimum": 1,
+        "maximum": 60
+      },
+      "start_date": {
+        "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "end_date": {
+        "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "name_contains": {
+        "description": "Optional case-insensitive business name fragment.",
+        "type": "string",
+        "maxLength": 120
+      },
+      "city": {
+        "description": "Exact registration city, case-insensitive.",
+        "type": "string",
+        "maxLength": 100
+      },
+      "zip_code": {
+        "description": "Five digits, including any leading zeros.",
+        "type": "string",
+        "pattern": "^[0-9]{5}$"
+      },
+      "feed_id": {
+        "description": "Optional. Reuse a key for non-overlapping scheduled runs to skip delivered IDs for 93 days. Omit for a fresh export.",
+        "type": "string",
+        "maxLength": 80
+      }
+    },
+    "output_fields": [
+      "registry_key",
+      "entity_name",
+      "document_number",
+      "entity_type",
+      "state_of_formation",
+      "date_filed",
+      "city",
+      "address_state",
+      "zip_code",
+      "status",
+      "shared_address_count",
+      "source_url",
+      "registration_address"
+    ],
+    "pricing": {
+      "per_result_usd": 0.003,
+      "per_start_usd": 0.001,
+      "memory_mb": 512,
+      "store_title": "Pennsylvania New LLC Filings | PA Business Registrations",
+      "store_url": "https://apify.com/captainhandsome/pa-new-llc-filings"
+    }
+  },
+  {
+    "tool": "iowa_new_llc_filings",
+    "title": "Iowa New LLC Filings by City & ZIP | Active Iowa LLCs",
+    "actor": "captainhandsome/ia-new-llc-filings",
+    "summary": "Track newly effective domestic Iowa LLCs by date, home office city and ZIP in the Iowa Secretary of State’s active business snapshot.",
+    "description": "Track newly effective domestic Iowa LLCs by date, home office city and ZIP in the Iowa Secretary of State’s active business snapshot.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/ia-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: Active LLCs by effective date in a monthly snapshot. Check the home office fields.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
+    "args": {
+      "max_results": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 10,
+        "description": "Maximum number of entity records to return and bill. Defaults to 10. At most 100 per call."
+      },
+      "days": {
+        "description": "Calendar days including today, based on effective date. Dates override this window. Allow time for source updates.",
+        "type": "integer",
+        "default": 45,
+        "minimum": 1,
+        "maximum": 60
+      },
+      "start_date": {
+        "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "end_date": {
+        "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "name_contains": {
+        "description": "Optional case-insensitive business name fragment.",
+        "type": "string",
+        "maxLength": 120
+      },
+      "city": {
+        "description": "Exact home office city, case-insensitive.",
+        "type": "string",
+        "maxLength": 100
+      },
+      "zip_code": {
+        "description": "Five digits, including any leading zeros.",
+        "type": "string",
+        "pattern": "^[0-9]{5}$"
+      },
+      "feed_id": {
+        "description": "Optional. Reuse a key for non-overlapping scheduled runs to skip delivered IDs for 93 days. Omit for a fresh export.",
+        "type": "string",
+        "maxLength": 80
+      }
+    },
+    "output_fields": [
+      "registry_key",
+      "entity_name",
+      "document_number",
+      "entity_type",
+      "state_of_formation",
+      "date_filed",
+      "city",
+      "address_state",
+      "zip_code",
+      "status",
+      "shared_address_count",
+      "source_url",
+      "principal_address",
+      "attribution"
+    ],
+    "pricing": {
+      "per_result_usd": 0.003,
+      "per_start_usd": 0.001,
+      "memory_mb": 512,
+      "store_title": "Iowa New LLC Filings by City & ZIP | Active Iowa LLCs",
+      "store_url": "https://apify.com/captainhandsome/ia-new-llc-filings"
+    }
   }
 ]

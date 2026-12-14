@@ -54,7 +54,7 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           if [ "${{ inputs.registries_only }}" = "true" ]; then
-            python scripts/e2e_tools.py florida_new_filings_search colorado_new_llc_filings new_york_new_llc_filings connecticut_new_llc_filings oregon_new_llc_registrations
+            python scripts/e2e_tools.py florida_new_filings_search colorado_new_llc_filings new_york_new_llc_filings connecticut_new_llc_filings oregon_new_llc_registrations pennsylvania_new_llc_filings iowa_new_llc_filings
           else
             python scripts/e2e_tools.py
           fi

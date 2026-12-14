@@ -3,9 +3,9 @@
   "name": "apify-scrapers",
   "display_name": "Apify Public Data & Leads",
   "icon": "icon.png",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "35 public-data MCP tools with optional profiles for leads, markets, government, and research.",
-  "long_description": "47 tools for public data, including LLC registrations from five US states. Runs and optional delivery tracking use the caller’s Apify account. Each run can incur charges.",
+  "long_description": "49 tools for public data, including LLC registrations from 7 US states. Runs and optional delivery tracking use the caller’s Apify account. Each run can incur charges.",
   "author": {
     "name": "Joseph McRell",
     "url": "https://github.com/jlucasmcrell"
@@ -248,6 +248,14 @@
     {
       "name": "oregon_new_llc_registrations",
       "description": "Read domestic LLCs with a principal place of business in the latest available Oregon monthly report. Agent, member and mailing rows are excluded. The report can lag. Check report_month in SUMMARY and date_filed before using a list."
+    },
+    {
+      "name": "pennsylvania_new_llc_filings",
+      "description": "Find recent domestic LLCs in Pennsylvania’s active registration snapshot by creation date, city and ZIP. Get one result per filing number."
+    },
+    {
+      "name": "iowa_new_llc_filings",
+      "description": "Track newly effective domestic Iowa LLCs by date, home office city and ZIP in the Iowa Secretary of State’s active business snapshot."
     }
   ],
   "compatibility": {
