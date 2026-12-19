@@ -1355,7 +1355,7 @@
       "emergency_services"
     ],
     "pricing": {
-      "per_result_usd": 0.02,
+      "per_result_usd": 0.005,
       "per_start_usd": 0.0005,
       "memory_mb": 1024,
       "store_title": "CMS Healthcare Provider Data - Hospital Compare & Nursing Home",
@@ -1665,7 +1665,7 @@
       "vintage_name"
     ],
     "pricing": {
-      "per_result_usd": 0.01,
+      "per_result_usd": 0.003,
       "per_start_usd": 0.0005,
       "memory_mb": 1024,
       "store_title": "US Address Geocoder API - Census Tract, FIPS & Block Lookup",
