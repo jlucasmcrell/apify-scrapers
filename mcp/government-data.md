@@ -92,7 +92,7 @@ Geocodes US addresses into Census FIPS codes, tract/block GEOIDs, district, plac
 
 Returns: input_address, matched, match_count, matched_address, latitude, longitude, city, state, zip, state_fips, county_fips, county_name, place_name, place_geoid, tract_geoid, block_group_geoid, block_geoid, zcta, urban_rural, congressional_district_geoid, cbsa_name, metro_area_name, school_district_name, benchmark_name, vintage_name
 
-Price: $0.01 per result plus $0.0005 Actor-start per run (free-tier price; 10-30% lower on paid Apify plans)
+Price: $0.003 per result plus $0.0005 Actor-start per run (free-tier price; 10-30% lower on paid Apify plans)
 
 Store listing: [Store](https://apify.com/captainhandsome/us-census-geocoder)
 
@@ -114,7 +114,7 @@ Searches CMS directories for hospitals, nursing homes, and five other facility t
 
 Returns: provider_type, ccn, name, address, city, state, zip, county, phone, ownership, subtype, star_rating, certification_date, beds, chain, emergency_services
 
-Price: $0.02 per result plus $0.0005 Actor-start per run (free-tier price; 10-30% lower on paid Apify plans)
+Price: $0.005 per result plus $0.0005 Actor-start per run (free-tier price; 10-30% lower on paid Apify plans)
 
 Store listing: [Store](https://apify.com/captainhandsome/cms-healthcare-provider-search)
 

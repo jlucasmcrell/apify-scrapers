@@ -235,7 +235,7 @@ Searches CMS directories for Medicare-certified facilities.
 
 Returns: provider_type, ccn, name, address, city, state, zip, county, phone, ownership, subtype, star_rating, certification_date, beds, chain, emergency_services
 
-Price: $0.02 per result plus $0.0005 Actor-start per run (free-tier price; 10-30% lower on paid Apify plans)
+Price: $0.005 per result plus $0.0005 Actor-start per run (free-tier price; 10-30% lower on paid Apify plans)
 
 Store listing: [Apify Store](https://apify.com/captainhandsome/cms-healthcare-provider-search)
 
