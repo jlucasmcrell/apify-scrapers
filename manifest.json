@@ -3,9 +3,9 @@
   "name": "apify-scrapers",
   "display_name": "Apify Public Data & Leads",
   "icon": "icon.png",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "35 public-data MCP tools with optional profiles for leads, markets, government, and research.",
-  "long_description": "49 tools for public data, including LLC registrations from 7 US states. Runs and optional delivery tracking use the caller’s Apify account. Each run can incur charges.",
+  "long_description": "43 tools for public data, including LLC registrations from 6 US states. Runs and optional delivery tracking use the caller’s Apify account. Each run can incur charges.",
   "author": {
     "name": "Joseph McRell",
     "url": "https://github.com/jlucasmcrell"
@@ -154,10 +154,6 @@
       "description": "Search the official GLEIF register for Legal Entity Identifiers by company name, exact LEI, or free text, and return normalized records carrying registration status, jurisdiction, legal and headquarters addresses, and the company's own national registration number."
     },
     {
-      "name": "tech_stack_detector",
-      "description": "Scan a batch of public websites and detect the CMS, ecommerce platform, payment gateway, CDN, analytics, hosting, and 15 other technology categories from 75 signatures, alongside the infrastructure headers, page metadata, and contact/social links the same page response already carries."
-    },
-    {
       "name": "us_census_geocoder",
       "description": "Geocode US street addresses into full Census Bureau geography, not just a pin: state and county FIPS, census tract and block GEOIDs, congressional district, incorporated place, school district and metro area (CBSA). Built on the official, public-domain Census Bureau geocoder."
     },
@@ -172,14 +168,6 @@
     {
       "name": "ted_eu_tender_search",
       "description": "Search official Tenders Electronic Daily notices by keywords, contracting authority, country, CPV code and publication date. Returns buyers, deadlines, estimated values, classifications and direct TED documents."
-    },
-    {
-      "name": "google_autocomplete_keywords",
-      "description": "Generate localized Google Autocomplete keyword suggestions from one or many seed phrases. Supports alphabet and question-prefix expansion and returns ranked, globally deduplicated keyword ideas."
-    },
-    {
-      "name": "google_news_search",
-      "description": "Search Google News for companies, people, products, brands, industries, and topics. Returns current headlines, publishers, timestamps, article links, source sites, and snippets."
     },
     {
       "name": "company_registry_search",
@@ -208,14 +196,6 @@
     {
       "name": "us_nonprofit_search",
       "description": "Search US nonprofit and charity records from ProPublica Nonprofit Explorer. Returns organization identity, EIN, location, classification, and reported revenue, with optional IRS Business Master File and Form 990 financial detail."
-    },
-    {
-      "name": "app_store_reviews_search",
-      "description": "Search the Apple App Store and return customer reviews with star ratings, review text, the app version each review was written against, and full app metadata - across any storefront."
-    },
-    {
-      "name": "apple_app_store_data",
-      "description": "Get Apple App Store data from Apple's own public endpoints in one call: keyword search results, exact app records by id or URL, and the top-free / top-paid / top-grossing charts for any store country. Each row carries app id, bundle id, name, developer, price, rating and rating count, genre, version"
     },
     {
       "name": "apple_podcasts_data",
@@ -252,10 +232,6 @@
     {
       "name": "pennsylvania_new_llc_filings",
       "description": "Find recent domestic LLCs in Pennsylvania’s active registration snapshot by creation date, city and ZIP. Get one result per filing number."
-    },
-    {
-      "name": "iowa_new_llc_filings",
-      "description": "Track newly effective domestic Iowa LLCs by date, home office city and ZIP in the Iowa Secretary of State’s active business snapshot."
     }
   ],
   "compatibility": {

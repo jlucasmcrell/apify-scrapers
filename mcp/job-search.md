@@ -7,7 +7,7 @@ permalink: /mcp/job-search/
 
 # MCP server for job search: LinkedIn and Glassdoor listings
 
-[Apify Public Data MCP](/) is a 49-tool MCP server, and two of those tools make it an MCP server for job search: linkedin_jobs_search and glassdoor_jobs_search. Each one runs as its own Apify Actor on your own Apify account. Together they let an agent pull public job postings, hiring companies, and Glassdoor's estimated salary and rating data without any scraping code of your own.
+[Apify Public Data MCP](/) is a 43-tool MCP server, and two of those tools make it an MCP server for job search: linkedin_jobs_search and glassdoor_jobs_search. Each one runs as its own Apify Actor on your own Apify account. Together they let an agent pull public job postings, hiring companies, and Glassdoor's estimated salary and rating data without any scraping code of your own.
 
 ## What an agent can ask
 
@@ -68,7 +68,6 @@ Not for: local commercial lead generation, corporate financial filings, or live 
 ## Pairs well with
 
 - google_maps_search - adds phone numbers, addresses, and review ratings for a hiring company's physical locations - [Store](https://apify.com/captainhandsome/google-maps-business-search)
-- tech_stack_detector - adds the CMS, hosting, analytics, and other technology detected on a hiring company's own website - [Store](https://apify.com/captainhandsome/tech-stack-detector)
 
 ## Install the MCP server
 

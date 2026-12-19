@@ -6,7 +6,7 @@ permalink: /mcp/google-maps/
 ---
 # MCP server for Google Maps data and business leads
 
-This MCP server for Google Maps data and business leads gives an AI agent one tool, `google_maps_search`, for pulling local commercial listings straight out of Google Maps. An agent can hand it a trade category and a city and get back a structured list of businesses with phone numbers, websites, addresses, and review data, ready to drop into a spreadsheet or a CRM import. Every tool in the toolset runs as an Apify Actor on your own Apify account, so nothing routes through a shared quota, and the free plan works fine for testing and light use. This page is one of 49 tools exposed by [Apify Public Data MCP](/), a single MCP server that also covers business registries, contractor licenses, job boards, SEC filings, and more.
+This MCP server for Google Maps data and business leads gives an AI agent one tool, `google_maps_search`, for pulling local commercial listings straight out of Google Maps. An agent can hand it a trade category and a city and get back a structured list of businesses with phone numbers, websites, addresses, and review data, ready to drop into a spreadsheet or a CRM import. Every tool in the toolset runs as an Apify Actor on your own Apify account, so nothing routes through a shared quota, and the free plan works fine for testing and light use. This page is one of 43 tools exposed by [Apify Public Data MCP](/), a single MCP server that also covers business registries, contractor licenses, job boards, SEC filings, and more.
 
 Want the complete workflow? Follow the [contractor lead-generation tutorial](/tutorials/contractor-lead-generation/) from search through licence verification and CSV export.
 
@@ -16,7 +16,6 @@ Want the complete workflow? Follow the [contractor lead-generation tutorial](/tu
 - "Get me 25 commercial electricians in Dallas, TX" -> google_maps_search(search_query="Commercial Electricians Dallas TX", max_results=25)
 - "List roofing companies near Denver, CO with their phone numbers" -> google_maps_search(search_query="roofing companies in Denver, CO")
 - "Pull the top 10 plumbers in Austin, TX for a lead list" -> google_maps_search(search_query="plumbers in Austin, TX", max_results=10)
-- "What technology is running on the websites of these landscaping companies?" -> google_maps_search(search_query="landscaping companies in Tampa, FL") then tech_stack_detector(urls=["example-landscaping.com"])
 - "Is this contractor actually licensed in California?" -> google_maps_search(search_query="Smith Construction San Diego, CA") then us_contractor_license_search(search_query="Smith Construction")
 - "Geocode the addresses of these business leads for a territory map" -> google_maps_search(search_query="dentists in Cleveland, OH") then us_census_geocoder(addresses=["123 Main St, Cleveland, OH 44101"])
 
@@ -43,7 +42,6 @@ Not for: employment job listings, corporate regulatory filings, federal procurem
 
 A google_maps_search result gives an agent a name, address, and website; these four tools take that lead further without leaving the same MCP server.
 
-- tech_stack_detector - checks the CMS, ecommerce platform, and contact links on a lead's website - [Store](https://apify.com/captainhandsome/tech-stack-detector)
 - us_business_entity_search - confirms a lead's corporate registration across Florida and Alabama - [Store](https://apify.com/captainhandsome/us-business-entity-search)
 - us_contractor_license_search - verifies a contracting lead's California or Oregon license status - [Store](https://apify.com/captainhandsome/us-contractor-license-search)
 - us_census_geocoder - turns a lead's street address into census tract, county, and district geography - [Store](https://apify.com/captainhandsome/us-census-geocoder)
