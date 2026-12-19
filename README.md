@@ -1,6 +1,6 @@
 <!-- mcp-name: io.github.jlucasmcrell/apify-scrapers -->
 mcp-name: io.github.jlucasmcrell/apify-scrapers
-# Apify Public Data MCP: 49 Production Data Tools & Public Records
+# Apify Public Data MCP: 43 Production Data Tools & Public Records
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Node.js 18+](https://img.shields.io/badge/node-18+-green.svg)](https://nodejs.org/)
@@ -9,7 +9,7 @@ mcp-name: io.github.jlucasmcrell/apify-scrapers
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Smithery](https://img.shields.io/badge/Smithery-jlucasmcrell%2Fapify--scrapers-orange)](https://smithery.ai/servers/jlucasmcrell/apify-scrapers)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/jlucasmcrell/apify-scrapers)
-One MCP server gives an AI agent **49 production data extractors** - Google Maps business leads, Google News, Google Autocomplete, LinkedIn and Glassdoor jobs, SEC EDGAR, USAspending, Grants.gov, TED tenders, NHTSA recalls, FEC, EPA, ClinicalTrials.gov, openFDA, Europe PMC, GLEIF, CMS providers, Census geocoding, state business registries, contractor licences, Airbnb, YouTube, Twitch, Google Play, App Store search and charts, Apple Podcasts, Shopify product catalogs, Substack newsletters and company career boards (Greenhouse, Lever, Ashby) - each running as an Actor on your own **[Apify](https://apify.com/captainhandsome)** account. Install with `uvx apify-data-scrapers` (Claude Desktop, Cursor, any MCP client), or call the same Actors directly from Python, Node.js or no-code tools.
+One MCP server gives an AI agent **43 production data extractors** - Google Maps business leads, LinkedIn and Glassdoor jobs, SEC EDGAR, USAspending, Grants.gov, TED tenders, NHTSA recalls, FEC, EPA, ClinicalTrials.gov, openFDA, Europe PMC, GLEIF, CMS providers, Census geocoding, state business registries, contractor licences, Airbnb, YouTube, Twitch, Google Play, App Store search and charts, Apple Podcasts, Shopify product catalogs, Substack newsletters and company career boards (Greenhouse, Lever, Ashby) - each running as an Actor on your own **[Apify](https://apify.com/captainhandsome)** account. Install with `uvx apify-data-scrapers` (Claude Desktop, Cursor, any MCP client), or call the same Actors directly from Python, Node.js or no-code tools.
 
 Each actor is built with strict schema validation, deterministic field mapping, self-healing DOM selectors, and pay-per-event pricing (per-result rates from **$0.00015**, Actor-start from **$0.0005**; the live Apify Store price is authoritative).
 
@@ -25,13 +25,12 @@ Get one record per state registry ID. The examples below request at most ten res
 | [Colorado](https://apify.com/captainhandsome/co-new-llc-filings) | `colorado_new_llc_filings` | `{"city":"Denver","days":7}` |
 | [New York](https://apify.com/captainhandsome/ny-new-llc-filings) | `new_york_new_llc_filings` | `{"days":7}` |
 | [Connecticut](https://apify.com/captainhandsome/ct-new-llc-filings) | `connecticut_new_llc_filings` | `{"city":"Stamford","days":7}` |
-| [Oregon](https://apify.com/captainhandsome/or-new-llc-filings) | `oregon_new_llc_registrations` | `{"city":"Portland"}` |
+| [Oregon](https://apify.com/captainhandsome/or-new-llc-filings) | `oregon_new_llc_registrations` | `{"city":"Portland","days":14}` |
 | [Pennsylvania](https://apify.com/captainhandsome/pa-new-llc-filings) | `pennsylvania_new_llc_filings` | `{"max_results":10}` |
-| [Iowa](https://apify.com/captainhandsome/ia-new-llc-filings) | `iowa_new_llc_filings` | `{"max_results":10}` |
 
-Iowa and Pennsylvania use 45 days by default to accommodate monthly updates. Iowa uses the effective date. Pennsylvania uses the registration creation date. Both snapshots cover active entities.
+Pennsylvania uses 45 days by default to accommodate its monthly updates, and uses the registration creation date. Its snapshot covers active entities.
 
-Florida still accepts `{"search_query":"Smith"}`. Filings mode selects publication dates. Use `filed_from` and `filed_through` to filter actual filing dates within those files. Oregon supplies a monthly report that can lag. New York covers a rolling processing window and omits filer addresses.
+Florida still accepts `{"search_query":"Smith"}`. Filings mode selects publication dates. Use `filed_from` and `filed_through` to filter actual filing dates within those files. Oregon is refreshed weekly and uses a 14-day window by default. New York covers a rolling processing window and omits filer addresses.
 
 For repeat deliveries, add a distinct `feed_id` per territory and run sequentially. IDs persist in your named key-value store. Runs skip previously delivered IDs for 93 days. Repeat a capped window before it expires. Use your registry key to reconcile interrupted runs.
 
@@ -93,7 +92,6 @@ Eight published Make scenarios, one click to copy into your own Make account. Ea
 | [Glassdoor Jobs to Google Sheets](https://www.make.com/en/integration/19728?templatePublicId=19728) | [`glassdoor-jobs-scraper`](https://apify.com/captainhandsome/glassdoor-jobs-scraper) |
 | [California Contractor Licenses to Google Sheets](https://www.make.com/en/integration/19729?templatePublicId=19729) | [`ca-contractor-license-search`](https://apify.com/captainhandsome/ca-contractor-license-search) |
 | [SEC EDGAR Filing Alerts to Slack](https://www.make.com/en/integration/19730?templatePublicId=19730) | [`sec-edgar-filings-search`](https://apify.com/captainhandsome/sec-edgar-filings-search) |
-| [Export Google News Results to Google Sheets](https://www.make.com/en/integration/19731?templatePublicId=19731) | [`google-news-search`](https://apify.com/captainhandsome/google-news-search) |
 | [Export Grants.gov Opportunities to Google Sheets](https://www.make.com/en/integration/19732?templatePublicId=19732) | [`grants-gov-opportunity-search`](https://apify.com/captainhandsome/grants-gov-opportunity-search) |
 | [Export TED EU Tenders to Google Sheets](https://www.make.com/en/integration/19733?templatePublicId=19733) | [`ted-eu-tender-search`](https://apify.com/captainhandsome/ted-eu-tender-search) |
 | [Export NHTSA Vehicle Recalls to Google Sheets](https://www.make.com/en/integration/19734?templatePublicId=19734) | [`nhtsa-vehicle-recall-search`](https://apify.com/captainhandsome/nhtsa-vehicle-recall-search) |
@@ -128,7 +126,6 @@ Also available: [Cross-border company registry search](https://apify.com/captain
 | Tool | Store Link | Key Output Fields | Best For |
 |---|---|---|---|
 | **Google Maps Business Leads** | [`captainhandsome/google-maps-business-search`](https://apify.com/captainhandsome/google-maps-business-search) | Name, phone, website, rating, reviews, address, coordinates, hours | B2B lead generation, local agency prospecting |
-| **Website Tech Stack & Ecommerce Scanner** | [`captainhandsome/tech-stack-detector`](https://apify.com/captainhandsome/tech-stack-detector) | technologies, cms, ecommerce_platform, payments, emails | Best for competitive tech research and B2B lead qualification across a batch of company websites. |
 | **US Business Entity Registries** | [`captainhandsome/us-business-entity-search`](https://apify.com/captainhandsome/us-business-entity-search) | Legal entity name, filing number, jurisdiction, status | Legal due diligence, corporate registration checks |
 | **Alabama Business Entity Search** | [`captainhandsome/al-business-entity-search`](https://apify.com/captainhandsome/al-business-entity-search) | entity id, entity name, location, entity type, status | Search Alabama business entities by company name and export entity IDs |
 | **Florida Sunbiz Business Entity Search** | [`captainhandsome/fl-sos-new-filings`](https://apify.com/captainhandsome/fl-sos-new-filings) | entity name, document number, status, entity type, date filed | Search Florida Sunbiz company-name results and export legal entity nam |
@@ -147,8 +144,6 @@ Also available: [Cross-border company registry search](https://apify.com/captain
 | **LinkedIn Public Jobs** | [`captainhandsome/linkedin-public-jobs-search`](https://apify.com/captainhandsome/linkedin-public-jobs-search) | Job title, employer, location, direct apply URL, posting age | Recruitment, tech talent monitoring |
 | **Airbnb Vacation Rentals** | [`captainhandsome/airbnb-listings-search`](https://apify.com/captainhandsome/airbnb-listings-search) | Title, room type, nightly price, rating, reviews count, listing URL | Real estate research, market rate tracking |
 | **Google Play App Reviews** | [`captainhandsome/google-play-reviews-scraper`](https://apify.com/captainhandsome/google-play-reviews-scraper) | Review text, star score, thumbs up, date, reviewer name | App store sentiment, competitor feedback |
-| **Apple App Store Reviews** | [`captainhandsome/app-store-reviews-search`](https://apify.com/captainhandsome/app-store-reviews-search) | app_name, review_rating, review_body, review_version, app_average_rating | iOS review mining, ASO research and cross-platform sentiment |
-| **Apple App Store Search & Top Charts** | [`captainhandsome/apple-app-store-scraper`](https://apify.com/captainhandsome/apple-app-store-scraper) | appId, bundleId, name, developer, price, rating, chart rank | ASO keyword research, chart tracking and competitor app metadata |
 | **Apple Podcasts Shows & Episodes** | [`captainhandsome/apple-podcasts-scraper`](https://apify.com/captainhandsome/apple-podcasts-scraper) | podcastName, artist, feedUrl, episode title, publishedAt, durationSeconds, audioUrl | Podcast research, new-episode monitoring and episode datasets |
 | **Shopify Store Products & Prices** | [`captainhandsome/shopify-catalog-prices-scraper`](https://apify.com/captainhandsome/shopify-catalog-prices-scraper) | title, vendor, minPrice, maxPrice, compareAtMax, available, skus | Competitor price monitoring, stock checks and product feeds |
 | **YouTube Video Search** | [`captainhandsome/youtube-search-scraper`](https://apify.com/captainhandsome/youtube-search-scraper) | Title, video URL, channel, views count, duration, publish date | Content tracking, creator outreach |
@@ -255,13 +250,12 @@ If you automate via n8n, Make, Zapier, or Google Sheets, ready-to-import bluepri
 
 - **[Google Maps Leads to Google Sheets (n8n)](workflows/n8n_google_maps_to_sheets.json):** Weekly scheduled local-lead extraction into Google Sheets with persistent duplicate suppression.
 - **[SEC EDGAR 10-K & 8-K Alerts (n8n)](workflows/n8n_sec_edgar_to_slack.json):** Four-hour filing monitor with persistent duplicate suppression.
-- **[Competitor News Alerts (n8n)](workflows/n8n_google_news_competitor_monitor.json):** Daily Google News monitoring with persistent duplicate suppression.
 - **[Grants.gov Opportunity Alerts (n8n)](workflows/n8n_grants_gov_opportunity_monitor.json):** Daily funding-opportunity monitoring with persistent duplicate suppression.
 - **[TED European Tender Alerts (n8n)](workflows/n8n_ted_eu_tender_monitor.json):** Daily procurement monitoring with persistent duplicate suppression.
 - **[NHTSA Vehicle Recall Alerts (n8n)](workflows/n8n_nhtsa_vehicle_recall_monitor.json):** Daily safety-recall monitoring with persistent duplicate suppression.
 - **[Eight Make-approved templates](https://github.com/jlucasmcrell/apify-scrapers/tree/master/templates/make_blueprints):** Guided setup for Google Sheets and Slack workflows. Connect your own accounts and review inputs before running; Apify and Make usage charges may apply.
 
-Open a template in Make: [Google Maps](https://www.make.com/en/hq/template/19727-google-maps-leads-to-google-sheets-with-apify), [Glassdoor](https://www.make.com/en/hq/template/19728-glassdoor-jobs-to-google-sheets-with-apify), [California contractors](https://www.make.com/en/hq/template/19729-california-contractor-licenses-to-google-sheets-with-apify), [SEC filings to Slack](https://www.make.com/en/hq/template/19730-sec-edgar-filing-alerts-to-slack-with-apify), [Google News](https://www.make.com/en/hq/template/19731-export-google-news-results-to-google-sheets-with-apify), [Grants.gov](https://www.make.com/en/hq/template/19732-export-grants-gov-opportunities-to-google-sheets-with-apify), [TED tenders](https://www.make.com/en/hq/template/19733-export-ted-eu-tenders-to-google-sheets-with-apify), or [NHTSA recalls](https://www.make.com/en/hq/template/19734-export-nhtsa-vehicle-recalls-to-google-sheets-with-apify).
+Open a template in Make: [Google Maps](https://www.make.com/en/hq/template/19727-google-maps-leads-to-google-sheets-with-apify), [Glassdoor](https://www.make.com/en/hq/template/19728-glassdoor-jobs-to-google-sheets-with-apify), [California contractors](https://www.make.com/en/hq/template/19729-california-contractor-licenses-to-google-sheets-with-apify), [SEC filings to Slack](https://www.make.com/en/hq/template/19730-sec-edgar-filing-alerts-to-slack-with-apify), [Grants.gov](https://www.make.com/en/hq/template/19732-export-grants-gov-opportunities-to-google-sheets-with-apify), [TED tenders](https://www.make.com/en/hq/template/19733-export-ted-eu-tenders-to-google-sheets-with-apify), or [NHTSA recalls](https://www.make.com/en/hq/template/19734-export-nhtsa-vehicle-recalls-to-google-sheets-with-apify).
 
 ---
 
@@ -400,7 +394,6 @@ apify-scrapers/
  workflows/                               # No-code automation templates
     n8n_google_maps_to_sheets.json
     n8n_sec_edgar_to_slack.json
-    n8n_google_news_competitor_monitor.json
     n8n_grants_gov_opportunity_monitor.json
     n8n_ted_eu_tender_monitor.json
     README.md

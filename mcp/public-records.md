@@ -17,7 +17,6 @@ For a repeatable watchlist rather than a one-off lookup, follow the [CMS healthc
 | Official data via Apify | MCP tool | Coverage |
 |---|---|---|
 | [Pennsylvania](https://apify.com/captainhandsome/pa-new-llc-filings) | `pennsylvania_new_llc_filings` | Active registrations by creation date, updated monthly. Multiple parties collapse to one filing. |
-| [Iowa](https://apify.com/captainhandsome/ia-new-llc-filings) | `iowa_new_llc_filings` | Active LLCs by effective date in a monthly snapshot. Check the home office fields. |
 
 ## What an agent can ask
 
@@ -25,7 +24,7 @@ For a repeatable watchlist rather than a one-off lookup, follow the [CMS healthc
 - "List up to ten new Denver LLCs." -> colorado_new_llc_filings(city="Denver", days=7)
 - "Find New York articles of organization." -> new_york_new_llc_filings(days=7)
 - "Find registrations in Stamford." -> connecticut_new_llc_filings(city="Stamford")
-- "Show the most recent published report for Portland." -> oregon_new_llc_registrations(city="Portland")
+- "Show LLCs registered in Portland in the last two weeks." -> oregon_new_llc_registrations(city="Portland", days=14)
 
 - "Is Acme LLC registered in Florida?" -> florida_new_filings_search(search_query="Acme LLC")
 - "Which Florida companies list Jane Doe as an officer?" -> florida_officer_search(search_query="Doe")
@@ -112,11 +111,11 @@ Returns: registry_key, entity_name, document_number, entity_type, state_of_forma
 
 The base price is $0.003 per result plus $0.001 Actor-start per GB of allocated memory, with a one-GB minimum. [Open the Actor in Apify](https://apify.com/captainhandsome/ct-new-llc-filings)
 
-### oregon_new_llc_registrations - Oregon New LLC Registrations | Monthly SOS Report
+### oregon_new_llc_registrations - Oregon New LLC Registrations | Weekly SOS Data
 
-Read domestic LLCs with a principal place of business in the latest available Oregon monthly report. Agent, member and mailing rows are excluded. The report can lag. Check report_month in SUMMARY and date_filed before using a list.
+Find newly registered domestic Oregon LLCs with their principal place of business, from the Secretary of State's Active Businesses data, which the state refreshes weekly. Filter by registration date window, city, ZIP or name.
 
-This report can lag by a month or more. Inspect date_filed before relying on freshness. Use max_results to cap the call at 1 to 100 rows.
+The state refreshes this data weekly, so the newest few days may not be published yet. Use days (default 14, up to 30) or start_date and end_date to choose the window, and max_results to cap the call at 1 to 100 rows.
 
 Returns: registry_key, entity_name, document_number, entity_type, state_of_formation, date_filed, publication_date, city, address_state, zip_code, status, principal_address, shared_address_count, source_url
 
@@ -276,7 +275,7 @@ The server is a Python stdio MCP server published on PyPI as `apify-data-scraper
 - [/mcp/google-maps/](/mcp/google-maps/)
 - [/mcp/job-search/](/mcp/job-search/)
 - [/mcp/government-data/](/mcp/government-data/)
-- [/](/) - home page, all 49 tools
+- [/](/) - home page, all 43 tools
 
 ## FAQ
 

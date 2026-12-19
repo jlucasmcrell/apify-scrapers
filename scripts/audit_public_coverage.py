@@ -122,7 +122,13 @@ HELD_PUBLIC = {
     "wi-business-entity-search": "Retired 2026-11-10 (WI DFI refuses Apify egress); monetization cancelled, unpublish after notice period",
     "substack-posts-scraper": "Published 2026-11-12 by the Survive agent; no reviewed MCP spec yet",
     "job-postings-scraper": "Published 2026-11-12 by the Survive agent; no reviewed MCP spec yet",
-    "bluesky-search-and-author-scraper": "Published 2026-11-18 by the Survive agent; spec proposed in PR #17, not reviewed yet",
+    "bluesky-search-and-author-scraper": "Retired 2026-12-19 (no outside users); deprecated, pricing ends 2027-01-02, unpublish after the notice period",
+    "tech-stack-detector": "Retired 2026-12-19 (no outside users); deprecated, pricing ends 2027-01-02, unpublish after the notice period",
+    "google-news-search": "Retired 2026-12-19 (no outside users); deprecated, pricing ends 2027-01-02, unpublish after the notice period",
+    "google-autocomplete-keyword-suggestions": "Retired 2026-12-19 (no outside users); deprecated, pricing ends 2027-01-02, unpublish after the notice period",
+    "app-store-reviews-search": "Retired 2026-12-19 (no outside users); deprecated, pricing ends 2027-01-02, unpublish after the notice period",
+    "apple-app-store-scraper": "Retired 2026-12-19 (no outside users); deprecated, pricing ends 2027-01-02, unpublish after the notice period",
+    "ia-new-llc-filings": "Retired 2026-12-19 (no outside users); deprecated, pricing ends 2027-01-02, unpublish after the notice period",
 }
 
 

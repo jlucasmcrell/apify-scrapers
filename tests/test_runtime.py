@@ -146,7 +146,7 @@ print(len(names))
 
     def test_missing_news_query_and_invalid_twitch_slug_rejected(self):
         with patch.object(server, 'run_actor_sync') as run:
-            for name, args in [('google_news_search', {}), ('twitch_live_streams', {'game_name': ''})]:
+            for name, args in [('twitch_live_streams', {'game_name': ''})]:
                 self.assertTrue(self.call(name, args)['isError'])
             run.assert_not_called()
 

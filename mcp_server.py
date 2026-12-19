@@ -26,7 +26,6 @@ from concurrent.futures import ThreadPoolExecutor
 APIFY_API_BASE = "https://api.apify.com/v2"
 
 ACTORS = {
-    "iowa_new_llc_filings": "captainhandsome/ia-new-llc-filings",
     "pennsylvania_new_llc_filings": "captainhandsome/pa-new-llc-filings",
     "oregon_new_llc_registrations": "captainhandsome/or-new-llc-filings",
     "connecticut_new_llc_filings": "captainhandsome/ct-new-llc-filings",
@@ -55,13 +54,10 @@ ACTORS = {
     "cms_healthcare_provider": "captainhandsome/cms-healthcare-provider-search",
     "europe_pmc_paper": "captainhandsome/europe-pmc-paper-search",
     "gleif_lei": "captainhandsome/gleif-lei-search",
-    "tech_stack_detector": "captainhandsome/tech-stack-detector",
     "us_census_geocoder": "captainhandsome/us-census-geocoder",
     "grants_gov_opportunity": "captainhandsome/grants-gov-opportunity-search",
     "nhtsa_vehicle_recall": "captainhandsome/nhtsa-vehicle-recall-search",
     "ted_eu_tender": "captainhandsome/ted-eu-tender-search",
-    "google_autocomplete_keywords": "captainhandsome/google-autocomplete-keyword-suggestions",
-    "google_news": "captainhandsome/google-news-search",
     "company_registry": "captainhandsome/company-registry-search",
     "cve_vulnerability_intelligence": "captainhandsome/nvd-cisa-vulnerability-intelligence",
     "ofac_sanctions": "captainhandsome/ofac-sanctions-search",
@@ -69,8 +65,6 @@ ACTORS = {
     "federal_register": "captainhandsome/federal-register-search",
     "oregon_contractor_license": "captainhandsome/or-contractor-license-search",
     "us_nonprofit": "captainhandsome/us-nonprofit-search",
-    "app_store_reviews": "captainhandsome/app-store-reviews-search",
-    "apple_app_store_data": "captainhandsome/apple-app-store-scraper",
     "apple_podcasts_data": "captainhandsome/apple-podcasts-scraper",
     "shopify_catalog_products": "captainhandsome/shopify-catalog-prices-scraper",
     "company_job_postings": "captainhandsome/job-postings-scraper",
@@ -7317,340 +7311,6 @@ TOOLS_DEFINITION = [
                      'destructiveHint': False,
                      'idempotentHint': False,
                      'openWorldHint': True}},
-    {'name': 'tech_stack_detector',
-     'title': 'Website Tech Stack & Ecommerce Scanner',
-     'description': 'Scan a batch of public websites and detect the CMS, ecommerce platform, payment gateway, '
-                    'CDN, analytics, hosting, and 15 other technology categories from 75 signatures, alongside '
-                    'the infrastructure headers, page metadata, and contact/social links the same page response '
-                    'already carries.\n'
-                    '\n'
-                    'Behavioral Transparency:\n'
-                    '- Execution: Network call executed synchronously in the cloud via Apify Actor '
-                    "'captainhandsome/tech-stack-detector'.\n"
-                    '- Side Effects: Reads public sources and creates a billed Actor run and dataset on your '
-                    'Apify account.\n'
-                    '- Authentication: Requires APIFY_TOKEN environment variable.\n'
-                    '- Latency & Limits: Typical run duration is 5-20 seconds for a small batch; timeout capped '
-                    'at 120 seconds. Detection is signature-based HTML/header matching, not a headless browser, '
-                    'so it is evidence of presence, never proof of absence, and JavaScript-rendered technology '
-                    'is not executed or seen.\n'
-                    '\n'
-                    'Usage Guidelines:\n'
-                    '- When to use: Use for competitive technology research, B2B lead qualification and '
-                    'segmentation, ecommerce/payment-stack prospecting, or pulling the public contact and social '
-                    "links a company's own website exposes.\n"
-                    "- When NOT to use: Do not use for a company's legal registration or corporate-registry "
-                    "status (use 'us_business_entity_search' or 'gleif_lei_search'), hiring signals (use "
-                    "'linkedin_jobs_search' or 'glassdoor_jobs_search'), app-store sentiment (use "
-                    "'google_play_reviews_search'), or a business's physical location and reviews (use "
-                    "'google_maps_search').\n"
-                    "- Named alternatives: Use 'us_business_entity_search' for state corporate registry records, "
-                    "'gleif_lei_search' for global legal entity identifiers, 'linkedin_jobs_search' or "
-                    "'glassdoor_jobs_search' for a company's open roles and employee sentiment, or "
-                    "'google_maps_search' for a business's physical location and reviews.",
-     'inputSchema': {'type': 'object',
-                     'properties': {'urls': {'type': 'array',
-                                             'items': {'type': 'string'},
-                                             'minItems': 1,
-                                             'description': 'Domains or URLs to analyze; one record is returned '
-                                                            'per site. A bare domain is normalized to https '
-                                                            'automatically. Example: ["ghost.org", '
-                                                            '"webflow.com"].',
-                                             'maxItems': 100},
-                                    'include_details': {'type': 'boolean',
-                                                        'default': False,
-                                                        'description': 'Also fetch /robots.txt and a discovered '
-                                                                       'contact or about page per site, adding '
-                                                                       'the sitemap URL, crawl-rule count, and '
-                                                                       'any extra emails/phones the homepage '
-                                                                       'omits. Costs up to two extra requests '
-                                                                       'per site. Defaults to false.'},
-                                    'max_results': {'type': 'integer',
-                                                    'minimum': 1,
-                                                    'maximum': 100,
-                                                    'default': 10,
-                                                    'description': 'Maximum number of site records to return. '
-                                                                   'Defaults to 10.'}},
-                     'required': ['urls'],
-                     'additionalProperties': False},
-     'outputSchema': {'type': 'object',
-                      'properties': {'results': {'type': 'array',
-                                                 'items': {'type': 'object',
-                                                           'properties': {'url': {'type': ['string', 'null'],
-                                                                                  'title': 'Url',
-                                                                                  'description': 'Requested '
-                                                                                                 'website URL.'},
-                                                                          'final_url': {'type': ['string',
-                                                                                                 'null'],
-                                                                                        'title': 'Final Url',
-                                                                                        'description': 'Final '
-                                                                                                       'URL '
-                                                                                                       'after '
-                                                                                                       'HTTP '
-                                                                                                       'redirects.'},
-                                                                          'status': {'type': ['integer', 'null'],
-                                                                                     'title': 'Status',
-                                                                                     'description': 'HTTP '
-                                                                                                    'response '
-                                                                                                    'status '
-                                                                                                    'code.'},
-                                                                          'domain': {'type': ['string', 'null'],
-                                                                                     'title': 'Domain',
-                                                                                     'description': 'Registered '
-                                                                                                    'host of the '
-                                                                                                    'final URL '
-                                                                                                    'with any '
-                                                                                                    'leading '
-                                                                                                    'www. '
-                                                                                                    'removed, '
-                                                                                                    'for joining '
-                                                                                                    'and '
-                                                                                                    'de-duplicating '
-                                                                                                    'lists.'},
-                                                                          'is_https': {'type': ['boolean',
-                                                                                                'null'],
-                                                                                       'title': 'Is Https',
-                                                                                       'description': 'True when '
-                                                                                                      'the final '
-                                                                                                      'URL was '
-                                                                                                      'served '
-                                                                                                      'over '
-                                                                                                      'HTTPS.'},
-                                                                          'technologies': {'type': ['array',
-                                                                                                    'null'],
-                                                                                           'title': 'Technologies',
-                                                                                           'description': 'Detected '
-                                                                                                          'technology '
-                                                                                                          'names.'},
-                                                                          'count': {'type': ['integer', 'null'],
-                                                                                    'title': 'Count',
-                                                                                    'description': 'Number of '
-                                                                                                   'detected '
-                                                                                                   'technologies.'},
-                                                                          'categories': {'type': ['array',
-                                                                                                  'null'],
-                                                                                         'title': 'Categories',
-                                                                                         'description': 'Distinct '
-                                                                                                        'categories '
-                                                                                                        'of '
-                                                                                                        'detected '
-                                                                                                        'technologies.'},
-                                                                          'cms': {'type': ['string', 'null'],
-                                                                                  'title': 'Cms',
-                                                                                  'description': 'Detected '
-                                                                                                 'content '
-                                                                                                 'management '
-                                                                                                 'systems, '
-                                                                                                 'comma-separated.'},
-                                                                          'ecommerce_platform': {'type': ['string',
-                                                                                                          'null'],
-                                                                                                 'title': 'Ecommerce '
-                                                                                                          'Platform',
-                                                                                                 'description': 'Detected '
-                                                                                                                'ecommerce '
-                                                                                                                'platforms, '
-                                                                                                                'comma-separated.'},
-                                                                          'framework': {'type': ['string',
-                                                                                                 'null'],
-                                                                                        'title': 'Framework',
-                                                                                        'description': 'Detected '
-                                                                                                       'web '
-                                                                                                       'application '
-                                                                                                       'frameworks, '
-                                                                                                       'comma-separated.'},
-                                                                          'analytics': {'type': ['string',
-                                                                                                 'null'],
-                                                                                        'title': 'Analytics',
-                                                                                        'description': 'Detected '
-                                                                                                       'analytics '
-                                                                                                       'and '
-                                                                                                       'tag-management '
-                                                                                                       'tools, '
-                                                                                                       'comma-separated.'},
-                                                                          'payments': {'type': ['string', 'null'],
-                                                                                       'title': 'Payments',
-                                                                                       'description': 'Detected '
-                                                                                                      'payment '
-                                                                                                      'providers, '
-                                                                                                      'comma-separated.'},
-                                                                          'cdn': {'type': ['string', 'null'],
-                                                                                  'title': 'Cdn',
-                                                                                  'description': 'Detected '
-                                                                                                 'content '
-                                                                                                 'delivery '
-                                                                                                 'networks, '
-                                                                                                 'comma-separated.'},
-                                                                          'hosting': {'type': ['string', 'null'],
-                                                                                      'title': 'Hosting',
-                                                                                      'description': 'Detected '
-                                                                                                     'hosting '
-                                                                                                     'and '
-                                                                                                     'deployment '
-                                                                                                     'platforms, '
-                                                                                                     'comma-separated.'},
-                                                                          'security_tech': {'type': ['string',
-                                                                                                     'null'],
-                                                                                            'title': 'Security '
-                                                                                                     'Tech',
-                                                                                            'description': 'Detected '
-                                                                                                           'bot-protection '
-                                                                                                           'and '
-                                                                                                           'CAPTCHA '
-                                                                                                           'services, '
-                                                                                                           'comma-separated.'},
-                                                                          'title': {'type': ['string', 'null'],
-                                                                                    'title': 'Title',
-                                                                                    'description': 'Contents of '
-                                                                                                   'the HTML '
-                                                                                                   'title tag.'},
-                                                                          'meta_description': {'type': ['string',
-                                                                                                        'null'],
-                                                                                               'title': 'Meta '
-                                                                                                        'Description',
-                                                                                               'description': 'Meta '
-                                                                                                              'description '
-                                                                                                              'of '
-                                                                                                              'the '
-                                                                                                              'page.'},
-                                                                          'emails': {'type': ['string', 'null'],
-                                                                                     'title': 'Emails',
-                                                                                     'description': 'Email '
-                                                                                                    'addresses '
-                                                                                                    'published '
-                                                                                                    'on the '
-                                                                                                    'page: every '
-                                                                                                    'mailto: '
-                                                                                                    'target, '
-                                                                                                    'plus '
-                                                                                                    'plain-text '
-                                                                                                    'addresses '
-                                                                                                    'on the '
-                                                                                                    "site's own "
-                                                                                                    'domain. '
-                                                                                                    'Includes '
-                                                                                                    'the contact '
-                                                                                                    'page when '
-                                                                                                    'include_details '
-                                                                                                    'is on.'},
-                                                                          'phones': {'type': ['string', 'null'],
-                                                                                     'title': 'Phones',
-                                                                                     'description': 'Phone '
-                                                                                                    'numbers '
-                                                                                                    'taken from '
-                                                                                                    'tel: links, '
-                                                                                                    'comma-separated.'},
-                                                                          'linkedin_url': {'type': ['string',
-                                                                                                    'null'],
-                                                                                           'title': 'Linkedin '
-                                                                                                    'Url',
-                                                                                           'description': 'First '
-                                                                                                          'LinkedIn '
-                                                                                                          'company, '
-                                                                                                          'school '
-                                                                                                          'or '
-                                                                                                          'member '
-                                                                                                          'URL '
-                                                                                                          'linked '
-                                                                                                          'from '
-                                                                                                          'the '
-                                                                                                          'page.'},
-                                                                          'twitter_url': {'type': ['string',
-                                                                                                   'null'],
-                                                                                          'title': 'Twitter Url',
-                                                                                          'description': 'First '
-                                                                                                         'Twitter/X '
-                                                                                                         'profile '
-                                                                                                         'URL '
-                                                                                                         'linked '
-                                                                                                         'from '
-                                                                                                         'the '
-                                                                                                         'page.'},
-                                                                          'github_url': {'type': ['string',
-                                                                                                  'null'],
-                                                                                         'title': 'Github Url',
-                                                                                         'description': 'First '
-                                                                                                        'GitHub '
-                                                                                                        'organisation '
-                                                                                                        'or '
-                                                                                                        'repository '
-                                                                                                        'URL '
-                                                                                                        'linked '
-                                                                                                        'from '
-                                                                                                        'the '
-                                                                                                        'page.'},
-                                                                          'contact_page_url': {'type': ['string',
-                                                                                                        'null'],
-                                                                                               'title': 'Contact '
-                                                                                                        'Page '
-                                                                                                        'Url',
-                                                                                               'description': 'Contact '
-                                                                                                              'or '
-                                                                                                              'about '
-                                                                                                              'page '
-                                                                                                              'found '
-                                                                                                              'on '
-                                                                                                              'the '
-                                                                                                              'same '
-                                                                                                              'host '
-                                                                                                              'and '
-                                                                                                              'fetched '
-                                                                                                              'for '
-                                                                                                              'extra '
-                                                                                                              'contact '
-                                                                                                              'details. '
-                                                                                                              'Null '
-                                                                                                              'unless '
-                                                                                                              'include_details '
-                                                                                                              'is '
-                                                                                                              'on.'},
-                                                                          'robots_txt_found': {'type': ['boolean',
-                                                                                                        'null'],
-                                                                                               'title': 'Robots '
-                                                                                                        'Txt '
-                                                                                                        'Found',
-                                                                                               'description': 'True '
-                                                                                                              'when '
-                                                                                                              '/robots.txt '
-                                                                                                              'returned '
-                                                                                                              'a '
-                                                                                                              'real '
-                                                                                                              'robots '
-                                                                                                              'file. '
-                                                                                                              'Null '
-                                                                                                              'unless '
-                                                                                                              'include_details '
-                                                                                                              'is '
-                                                                                                              'on.'},
-                                                                          'sitemap_url': {'type': ['string',
-                                                                                                   'null'],
-                                                                                          'title': 'Sitemap Url',
-                                                                                          'description': 'First '
-                                                                                                         'sitemap '
-                                                                                                         'URL '
-                                                                                                         'declared '
-                                                                                                         'in '
-                                                                                                         '/robots.txt. '
-                                                                                                         'Null '
-                                                                                                         'unless '
-                                                                                                         'include_details '
-                                                                                                         'is '
-                                                                                                         'on.'},
-                                                                          'error': {'type': ['string', 'null'],
-                                                                                    'title': 'Error',
-                                                                                    'description': 'Fetch or '
-                                                                                                   'processing '
-                                                                                                   'error, or '
-                                                                                                   'null on '
-                                                                                                   'success.'}}}},
-                                     'status': {'type': 'string',
-                                                'enum': ['success', 'empty_unverified', 'partial', 'error']},
-                                     'error': {'type': 'object'},
-                                     'run': {'type': 'object'}},
-                      'required': ['results', 'status']},
-     'annotations': {'readOnlyHint': True,
-                     'destructiveHint': False,
-                     'idempotentHint': False,
-                     'openWorldHint': True}},
     {'name': 'us_census_geocoder',
      'title': 'US Census Address Geocoder',
      'description': 'Geocode US street addresses into full Census Bureau geography, not just a pin: state and '
@@ -9155,238 +8815,15 @@ TOOLS_DEFINITION = [
                      'destructiveHint': False,
                      'idempotentHint': False,
                      'openWorldHint': True}},
-    {'name': 'google_autocomplete_keywords',
-     'title': 'Google Autocomplete Keyword Suggestions',
-     'description': 'Generate localized Google Autocomplete keyword suggestions from one or many seed phrases. '
-                    'Supports alphabet and question-prefix expansion and returns ranked, globally deduplicated '
-                    'keyword ideas.\n'
-                    '\n'
-                    'Behavioral Transparency:\n'
-                    '- Execution: Network call executed synchronously in the cloud via Apify Actor '
-                    "'captainhandsome/google-autocomplete-keyword-suggestions'.\n"
-                    '- Side Effects: Reads public sources and creates a billed Actor run and dataset on your '
-                    'Apify account.\n'
-                    '- Authentication: Requires APIFY_TOKEN environment variable.\n'
-                    '- Latency & Limits: Base queries normally finish in 5-20 seconds; expansion modes make '
-                    'additional requests; output is capped by max_results.\n'
-                    '\n'
-                    'Usage Guidelines:\n'
-                    '- When to use: Use for long-tail SEO research, customer-question discovery, content '
-                    'planning, and localized keyword ideation.\n'
-                    '- When NOT to use: Do not treat suggestions as verified search-volume, CPC, or competition '
-                    'data.\n'
-                    "- Named alternatives: Use 'google_news_search' for current news coverage. This server "
-                    'does not include a general web search tool.',
-     'inputSchema': {'type': 'object',
-                     'properties': {'queries': {'type': 'array',
-                                                'items': {'type': 'string'},
-                                                'minItems': 1,
-                                                'maxItems': 100,
-                                                'description': 'Seed phrases to expand.'},
-                                    'language': {'type': 'string',
-                                                 'default': 'en',
-                                                 'description': 'Two-letter suggestion language code.'},
-                                    'country': {'type': 'string',
-                                                'default': 'US',
-                                                'description': 'Two-letter country code used to localize '
-                                                               'suggestions.'},
-                                    'expansion_mode': {'type': 'string',
-                                                       'enum': ['none', 'alphabet', 'questions', 'all'],
-                                                       'default': 'none',
-                                                       'description': 'Optional query expansion strategy.'},
-                                    'max_results': {'type': 'integer',
-                                                    'minimum': 1,
-                                                    'maximum': 100,
-                                                    'default': 25,
-                                                    'description': 'Maximum unique suggestions to return.'}},
-                     'required': ['queries'],
-                     'additionalProperties': False},
-     'outputSchema': {'type': 'object',
-                      'properties': {'results': {'type': 'array',
-                                                 'items': {'type': 'object',
-                                                           'properties': {'seed': {'title': 'Seed',
-                                                                                   'description': 'Original seed '
-                                                                                                  'phrase '
-                                                                                                  'supplied by '
-                                                                                                  'the user.',
-                                                                                   'type': 'string'},
-                                                                          'request_query': {'title': 'Request '
-                                                                                                     'Query',
-                                                                                            'description': 'Exact '
-                                                                                                           'phrase '
-                                                                                                           'sent '
-                                                                                                           'to '
-                                                                                                           'the '
-                                                                                                           'suggestion '
-                                                                                                           'endpoint.',
-                                                                                            'type': 'string'},
-                                                                          'suggestion': {'title': 'Suggestion',
-                                                                                         'description': 'Autocomplete '
-                                                                                                        'suggestion '
-                                                                                                        'returned '
-                                                                                                        'by '
-                                                                                                        'Google.',
-                                                                                         'type': 'string'},
-                                                                          'rank': {'title': 'Rank',
-                                                                                   'description': 'One-based '
-                                                                                                  'position in '
-                                                                                                  'the source '
-                                                                                                  'suggestion '
-                                                                                                  'response.',
-                                                                                   'type': 'integer'},
-                                                                          'expansion': {'title': 'Expansion',
-                                                                                        'description': 'Suffix '
-                                                                                                       'or '
-                                                                                                       'prefix '
-                                                                                                       'that '
-                                                                                                       'generated '
-                                                                                                       'the '
-                                                                                                       'request, '
-                                                                                                       'or base '
-                                                                                                       'for the '
-                                                                                                       'unexpanded '
-                                                                                                       'seed.',
-                                                                                        'type': 'string'},
-                                                                          'language': {'title': 'Language',
-                                                                                       'description': 'Language '
-                                                                                                      'code used '
-                                                                                                      'for the '
-                                                                                                      'request.',
-                                                                                       'type': 'string'},
-                                                                          'country': {'title': 'Country',
-                                                                                      'description': 'Country '
-                                                                                                     'code used '
-                                                                                                     'for the '
-                                                                                                     'request.',
-                                                                                      'type': 'string'}}}},
-                                     'status': {'type': 'string',
-                                                'enum': ['success', 'empty_unverified', 'partial', 'error']},
-                                     'error': {'type': 'object'},
-                                     'run': {'type': 'object'}},
-                      'required': ['results', 'status']},
-     'annotations': {'readOnlyHint': True,
-                     'destructiveHint': False,
-                     'idempotentHint': False,
-                     'openWorldHint': True}},
-    {'name': 'google_news_search',
-     'title': 'Google News Search',
-     'description': 'Search Google News for companies, people, products, brands, industries, and topics. Returns '
-                    'current headlines, publishers, timestamps, article links, source sites, and snippets.\n'
-                    '\n'
-                    'Behavioral Transparency:\n'
-                    '- Execution: Network call executed synchronously in the cloud via Apify Actor '
-                    "'captainhandsome/google-news-search'.\n"
-                    '- Side Effects: Reads public sources and creates a billed Actor run and dataset on your '
-                    'Apify account.\n'
-                    '- Authentication: Requires APIFY_TOKEN environment variable.\n'
-                    '- Latency & Limits: Typical run duration is 5-20 seconds; output is capped by max_results.\n'
-                    '\n'
-                    'Usage Guidelines:\n'
-                    '- When to use: Use for company-news monitoring, brand mentions, market intelligence, '
-                    'current-event research, and source discovery.\n'
-                    '- When NOT to use: Do not use for full article text, historical news archives, or verified '
-                    'fact checking.\n'
-                    "- Named alternatives: Use 'sec_edgar_filings' for official company filings, "
-                    "or 'europe_pmc_paper_search' for "
-                    'biomedical literature.',
-     'inputSchema': {'type': 'object',
-                     'properties': {'query': {'type': 'string',
-                                              'description': 'Company, person, product, topic, or quoted phrase '
-                                                             'to search.',
-                                              'minLength': 1},
-                                    'language': {'type': 'string',
-                                                 'default': 'en',
-                                                 'description': 'Two-letter Google News language code.'},
-                                    'country': {'type': 'string',
-                                                'default': 'US',
-                                                'description': 'Two-letter Google News country edition.'},
-                                    'max_results': {'type': 'integer',
-                                                    'minimum': 1,
-                                                    'maximum': 100,
-                                                    'default': 10,
-                                                    'description': 'Maximum news records to return.'}},
-                     'required': ['query'],
-                     'additionalProperties': False},
-     'outputSchema': {'type': 'object',
-                      'properties': {'results': {'type': 'array',
-                                                 'items': {'type': 'object',
-                                                           'properties': {'title': {'title': 'Headline',
-                                                                                    'description': 'Headline '
-                                                                                                   'supplied by '
-                                                                                                   'Google News.',
-                                                                                    'type': ['string', 'null']},
-                                                                          'source_name': {'title': 'Publisher',
-                                                                                          'description': 'Publisher '
-                                                                                                         'or '
-                                                                                                         'source '
-                                                                                                         'name.',
-                                                                                          'type': ['string',
-                                                                                                   'null']},
-                                                                          'source_url': {'title': 'Publisher URL',
-                                                                                         'description': 'Publisher '
-                                                                                                        'website '
-                                                                                                        'URL '
-                                                                                                        'supplied '
-                                                                                                        'by the '
-                                                                                                        'feed.',
-                                                                                         'type': ['string',
-                                                                                                  'null']},
-                                                                          'published_at': {'title': 'Published '
-                                                                                                    'At',
-                                                                                           'description': 'Publication '
-                                                                                                          'timestamp '
-                                                                                                          'normalized '
-                                                                                                          'to '
-                                                                                                          'UTC '
-                                                                                                          'when '
-                                                                                                          'parseable.',
-                                                                                           'type': ['string',
-                                                                                                    'null']},
-                                                                          'article_url': {'title': 'Article URL',
-                                                                                          'description': 'Google '
-                                                                                                         'News '
-                                                                                                         'result '
-                                                                                                         'link '
-                                                                                                         'for '
-                                                                                                         'the '
-                                                                                                         'article.',
-                                                                                          'type': ['string',
-                                                                                                   'null']},
-                                                                          'snippet': {'title': 'Snippet',
-                                                                                      'description': 'Plain-text '
-                                                                                                     'result '
-                                                                                                     'summary '
-                                                                                                     'derived '
-                                                                                                     'from the '
-                                                                                                     'RSS '
-                                                                                                     'description.',
-                                                                                      'type': ['string', 'null']},
-                                                                          'query': {'title': 'Query',
-                                                                                    'description': 'Search query '
-                                                                                                   'that '
-                                                                                                   'produced the '
-                                                                                                   'news result.',
-                                                                                    'type': 'string'}}}},
-                                     'status': {'type': 'string',
-                                                'enum': ['success', 'empty_unverified', 'partial', 'error']},
-                                     'error': {'type': 'object'},
-                                     'run': {'type': 'object'}},
-                      'required': ['results', 'status']},
-     'annotations': {'readOnlyHint': True,
-                     'destructiveHint': False,
-                     'idempotentHint': False,
-                     'openWorldHint': True}},
     {'name': 'company_registry_search', 'title': 'UK, France and Global Company Registry Search', 'description': "Search UK Companies House, French SIRENE, and the global GLEIF LEI register in one call. Returns normalized company identity, status, registration, address, industry, financial, officer, and ownership fields where available.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/company-registry-search'.\n- Side Effects: Creates a billed Actor run and dataset on your Apify account; queries official public company registers.\n- Authentication: Requires APIFY_TOKEN; no registry credential is required for normal bounded searches.\n- Latency & Limits: Typical runs take 10-60 seconds; detail enrichment is slower; timeout capped at 120 seconds.\n\nUsage Guidelines:\n- When to use: Use for cross-border company lookup, entity resolution, status verification, LEI matching, and company enrichment across the UK, France, and GLEIF.\n- When NOT to use: Do not use for US Secretary of State records, contractor licences, sanctions screening, or investment advice.\n- Named alternatives: Use 'us_business_entity_search' for Florida and Alabama; 'gleif_lei_search' for a focused LEI lookup; or 'french_company_search' for France-only searches.", 'inputSchema': {'type': 'object', 'properties': {'search_queries': {'type': 'array', 'items': {'type': 'string', 'minLength': 2}, 'minItems': 1, 'maxItems': 25, 'description': 'One or more full or partial company names.'}, 'sources': {'type': 'array', 'items': {'type': 'string', 'enum': ['uk', 'france', 'global']}, 'minItems': 1, 'uniqueItems': True, 'default': ['uk', 'france', 'global'], 'description': 'Official registries to search.'}, 'include_details': {'type': 'boolean', 'default': False, 'description': 'Add source-specific detail such as UK officers and filings or GLEIF parent relationships.'}, 'active_only': {'type': 'boolean', 'default': True, 'description': 'Exclude dissolved, ceased, and lapsed entities.'}, 'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 10, 'description': 'Maximum records returned and billed across all queries and registries.'}}, 'required': ['search_queries'], 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'source_registry': {'type': ['string', 'null'], 'description': 'companies_house, sirene, or gleif.'}, 'jurisdiction': {'type': ['string', 'null'], 'description': 'Registration jurisdiction code.'}, 'company_name': {'type': ['string', 'null'], 'description': 'Registered legal name.'}, 'registration_number': {'type': ['string', 'null'], 'description': 'National company number.'}, 'status': {'type': ['string', 'null'], 'description': 'Normalized registry status.'}, 'company_type': {'type': ['string', 'null'], 'description': 'Legal form.'}, 'incorporation_date': {'type': ['string', 'null'], 'description': 'Entity creation date.'}, 'address': {'type': ['string', 'null'], 'description': 'Registered office address.'}, 'lei': {'type': ['string', 'null'], 'description': 'Legal Entity Identifier when present.'}, 'sic_codes': {'type': ['string', 'null'], 'description': 'Published activity codes.'}, 'revenue': {'type': ['integer', 'null'], 'description': 'Most recent public turnover where available.'}, 'officers': {'type': ['string', 'null'], 'description': 'Named officers where published and requested.'}, 'ultimate_parent_name': {'type': ['string', 'null'], 'description': 'Ultimate parent from GLEIF detail data.'}, 'url': {'type': ['string', 'null'], 'description': 'Official public record URL.'}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
-    {'name': 'cve_vulnerability_intelligence', 'title': 'NVD CVE and CISA KEV Vulnerability Intelligence', 'description': "Search NIST NVD vulnerabilities and enrich every CVE with CISA Known Exploited Vulnerability status, remediation deadlines, ransomware use, CVSS, CWE, affected CPEs, and references.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/nvd-cisa-vulnerability-intelligence'.\n- Side Effects: Reads public sources and creates a billed Actor run and dataset on your Apify account.\n- Authentication: Requires APIFY_TOKEN environment variable; no NVD or CISA credential is required.\n- Latency & Limits: Typical exact and keyword runs take 5-30 seconds; NVD rate limits can slow large filtered jobs; output is capped by max_results. Every call needs query or cve_id; filters such as severity or known_exploited_only narrow that search rather than replacing it.\n\nUsage Guidelines:\n- When to use: Use for CVE research, vulnerability triage, patch prioritization, and identifying active exploitation.\n- When NOT to use: Do not use as a network scanner or as proof that a particular deployed asset is vulnerable.\n- Named alternatives: Use 'tech_stack_detector' to identify public website technologies before researching relevant CVEs.", 'inputSchema': {'type': 'object', 'properties': {'query': {'type': 'string', 'description': 'Keyword, vendor, product, or phrase to search in NVD. Give query or cve_id; a call with neither is refused before any run starts.'}, 'cve_id': {'type': 'string', 'description': "Exact CVE ID, e.g. 'CVE-2021-44228'; overrides query when supplied. Give query or cve_id."}, 'severity': {'type': 'string', 'enum': ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'], 'description': 'Optional CVSS v3 severity filter.'}, 'published_start': {'type': 'string', 'description': 'Optional NVD start timestamp; supply with published_end.'}, 'published_end': {'type': 'string', 'description': 'Optional NVD end timestamp; supply with published_start.'}, 'known_exploited_only': {'type': 'boolean', 'default': False, 'description': 'Return only CVEs currently in CISA KEV.'}, 'max_references': {'type': 'integer', 'minimum': 0, 'maximum': 500, 'default': 50, 'description': 'Maximum reference URLs retained per CVE.'}, 'max_cpes': {'type': 'integer', 'minimum': 0, 'maximum': 2000, 'default': 100, 'description': 'Maximum affected CPE criteria retained per CVE.'}, 'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 10, 'description': 'Maximum vulnerability records to return.'}}, 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'cve_id': {'title': 'CVE ID', 'description': 'Canonical CVE identifier.', 'type': ['string', 'null']}, 'description': {'title': 'Description', 'description': 'English vulnerability description supplied by NVD.', 'type': ['string', 'null']}, 'published_at': {'title': 'Published At', 'description': 'NVD publication timestamp.', 'type': ['string', 'null']}, 'cvss_score': {'title': 'CVSS Score', 'description': 'Base CVSS score from the highest available metric version.', 'type': ['number', 'null']}, 'cvss_severity': {'title': 'CVSS Severity', 'description': 'Base severity associated with the selected CVSS metric.', 'type': ['string', 'null']}, 'cwe_ids': {'title': 'CWE IDs', 'description': 'Unique English CWE weakness identifiers supplied by NVD.', 'type': 'array', 'items': {'type': 'string'}}, 'affected_cpes': {'title': 'Affected CPEs', 'description': 'Bounded list of unique CPE criteria found in NVD configurations.', 'type': 'array', 'items': {'type': 'string'}}, 'is_known_exploited': {'title': 'Known Exploited', 'description': "Whether the CVE appears in CISA's current KEV catalog.", 'type': 'boolean'}, 'kev_required_action': {'title': 'KEV Required Action', 'description': 'Remediation action required by CISA for federal agencies.', 'type': ['string', 'null']}, 'kev_due_date': {'title': 'KEV Due Date', 'description': 'CISA remediation due date for federal civilian agencies.', 'type': ['string', 'null']}, 'kev_known_ransomware_campaign_use': {'title': 'Ransomware Use', 'description': 'CISA indicator for known ransomware-campaign use.', 'type': ['string', 'null']}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
+    {'name': 'cve_vulnerability_intelligence', 'title': 'NVD CVE and CISA KEV Vulnerability Intelligence', 'description': "Search NIST NVD vulnerabilities and enrich every CVE with CISA Known Exploited Vulnerability status, remediation deadlines, ransomware use, CVSS, CWE, affected CPEs, and references.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/nvd-cisa-vulnerability-intelligence'.\n- Side Effects: Reads public sources and creates a billed Actor run and dataset on your Apify account.\n- Authentication: Requires APIFY_TOKEN environment variable; no NVD or CISA credential is required.\n- Latency & Limits: Typical exact and keyword runs take 5-30 seconds; NVD rate limits can slow large filtered jobs; output is capped by max_results. Every call needs query or cve_id; filters such as severity or known_exploited_only narrow that search rather than replacing it.\n\nUsage Guidelines:\n- When to use: Use for CVE research, vulnerability triage, patch prioritization, and identifying active exploitation.\n- When NOT to use: Do not use as a network scanner or as proof that a particular deployed asset is vulnerable.", 'inputSchema': {'type': 'object', 'properties': {'query': {'type': 'string', 'description': 'Keyword, vendor, product, or phrase to search in NVD. Give query or cve_id; a call with neither is refused before any run starts.'}, 'cve_id': {'type': 'string', 'description': "Exact CVE ID, e.g. 'CVE-2021-44228'; overrides query when supplied. Give query or cve_id."}, 'severity': {'type': 'string', 'enum': ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'], 'description': 'Optional CVSS v3 severity filter.'}, 'published_start': {'type': 'string', 'description': 'Optional NVD start timestamp; supply with published_end.'}, 'published_end': {'type': 'string', 'description': 'Optional NVD end timestamp; supply with published_start.'}, 'known_exploited_only': {'type': 'boolean', 'default': False, 'description': 'Return only CVEs currently in CISA KEV.'}, 'max_references': {'type': 'integer', 'minimum': 0, 'maximum': 500, 'default': 50, 'description': 'Maximum reference URLs retained per CVE.'}, 'max_cpes': {'type': 'integer', 'minimum': 0, 'maximum': 2000, 'default': 100, 'description': 'Maximum affected CPE criteria retained per CVE.'}, 'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 10, 'description': 'Maximum vulnerability records to return.'}}, 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'cve_id': {'title': 'CVE ID', 'description': 'Canonical CVE identifier.', 'type': ['string', 'null']}, 'description': {'title': 'Description', 'description': 'English vulnerability description supplied by NVD.', 'type': ['string', 'null']}, 'published_at': {'title': 'Published At', 'description': 'NVD publication timestamp.', 'type': ['string', 'null']}, 'cvss_score': {'title': 'CVSS Score', 'description': 'Base CVSS score from the highest available metric version.', 'type': ['number', 'null']}, 'cvss_severity': {'title': 'CVSS Severity', 'description': 'Base severity associated with the selected CVSS metric.', 'type': ['string', 'null']}, 'cwe_ids': {'title': 'CWE IDs', 'description': 'Unique English CWE weakness identifiers supplied by NVD.', 'type': 'array', 'items': {'type': 'string'}}, 'affected_cpes': {'title': 'Affected CPEs', 'description': 'Bounded list of unique CPE criteria found in NVD configurations.', 'type': 'array', 'items': {'type': 'string'}}, 'is_known_exploited': {'title': 'Known Exploited', 'description': "Whether the CVE appears in CISA's current KEV catalog.", 'type': 'boolean'}, 'kev_required_action': {'title': 'KEV Required Action', 'description': 'Remediation action required by CISA for federal agencies.', 'type': ['string', 'null']}, 'kev_due_date': {'title': 'KEV Due Date', 'description': 'CISA remediation due date for federal civilian agencies.', 'type': ['string', 'null']}, 'kev_known_ransomware_campaign_use': {'title': 'Ransomware Use', 'description': 'CISA indicator for known ransomware-campaign use.', 'type': ['string', 'null']}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
     {'name': 'ofac_sanctions_search', 'title': 'OFAC Sanctions Search', 'description': "Search official US Treasury OFAC SDN and consolidated non-SDN data by primary name, alias, program, country and entity type. Returns sanctions programs, aliases, addresses and source identifiers.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/ofac-sanctions-search'.\n- Side Effects: Reads public sources and creates a billed Actor run and dataset on your Apify account.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typical run duration is 10-40 seconds; results are exact source matches, not fuzzy compliance screening scores.\n\nUsage Guidelines:\n- When to use: Use for research, list reconciliation, sanctions-data enrichment and exact/substring name discovery.\n- When NOT to use: Do not treat a name match as a legal compliance determination; do not use for corporate filings (use 'sec_edgar_filings') or entity-registration verification (use 'us_business_entity_search').\n- Named alternatives: Use 'sec_edgar_filings' for US public-company filings, 'gleif_lei_search' for legal-entity identifiers, or 'us_business_entity_search' for state registrations.", 'inputSchema': {'type': 'object', 'properties': {'name': {'type': 'string', 'minLength': 2, 'description': 'Case-insensitive primary name or alias to search.'}, 'match_mode': {'type': 'string', 'enum': ['contains', 'exact'], 'default': 'contains', 'description': 'Substring discovery or exact normalized matching.'}, 'program': {'type': 'string', 'description': 'Optional OFAC sanctions program code.'}, 'country': {'type': 'string', 'description': 'Optional country filter across addresses and vessel flag.'}, 'entity_type': {'type': 'string', 'description': 'Optional party type such as individual, entity, vessel or aircraft.'}, 'list_scope': {'type': 'string', 'enum': ['all', 'sdn', 'non_sdn'], 'default': 'all', 'description': 'Search SDN, consolidated non-SDN, or both.'}, 'include_aliases': {'type': 'boolean', 'default': True, 'description': 'Match the query against alternate names as well as primary names.'}, 'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 10, 'description': 'Maximum sanctions records to return.'}}, 'required': ['name'], 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'list_type': {'title': 'OFAC List', 'description': 'Source OFAC sanctions list.', 'type': ['string', 'null']}, 'uid': {'title': 'OFAC UID', 'description': 'OFAC unique record identifier.', 'type': ['string', 'null']}, 'primary_name': {'title': 'Primary Name', 'description': 'Primary sanctioned party name.', 'type': ['string', 'null']}, 'entity_type': {'title': 'Entity Type', 'description': 'OFAC party type.', 'type': ['string', 'null']}, 'programs': {'title': 'Programs', 'description': 'Pipe-separated OFAC sanctions program codes.', 'type': ['string', 'null']}, 'aliases': {'title': 'Aliases', 'description': 'Pipe-separated alternate names.', 'type': ['string', 'null']}, 'addresses': {'title': 'Addresses', 'description': 'Pipe-separated street address values.', 'type': ['string', 'null']}, 'countries': {'title': 'Countries', 'description': 'Pipe-separated address countries.', 'type': ['string', 'null']}, 'matched_name': {'title': 'Matched Name', 'description': 'Primary or alias name that satisfied the query.', 'type': ['string', 'null']}, 'match_basis': {'title': 'Match Basis', 'description': 'Whether the name query matched a primary name or alias.', 'type': ['string', 'null']}, 'source_url': {'title': 'Official Source', 'description': 'Official OFAC Sanctions List Service page.', 'type': ['string', 'null']}, 'downloaded_at': {'title': 'Downloaded At', 'description': 'UTC timestamp when the official list files were retrieved.', 'type': ['string', 'null']}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
     {'name': 'sec_form_4_insider_transactions', 'title': 'SEC Form 4 Insider Transactions', 'description': "Export structured insider buys, sales, grants, exercises and derivative transactions from official SEC Form 4 and 4/A XML by ticker or CIK. Returns reporting-owner roles, security details, share counts, prices and post-transaction ownership.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/sec-form-4-insider-transactions'.\n- Side Effects: Reads public sources and creates a billed Actor run and dataset on your Apify account.\n- Authentication: Requires APIFY_TOKEN environment variable; the Actor publisher supplies the SEC contact identity.\n- Latency & Limits: Typical run duration is 10-90 seconds depending on max_filings; output is capped by max_results.\n\nUsage Guidelines:\n- When to use: Use for insider-trading research, ownership-change monitoring and transaction-level Form 4 analysis.\n- When NOT to use: Do not use for 10-K, 10-Q or 8-K filings (use 'sec_edgar_filings') or campaign-finance data (use 'fec_campaign_finance_search').\n- Named alternatives: Use 'sec_edgar_filings' for company filings and exhibits, or 'fec_campaign_finance_search' for US political contributions and committees.", 'inputSchema': {'type': 'object', 'properties': {'company': {'type': 'string', 'minLength': 1, 'description': 'Public-company ticker or 1-10 digit SEC CIK.'}, 'date_from': {'type': 'string', 'pattern': '^\\d{4}-\\d{2}-\\d{2}$', 'description': 'Inclusive filing start date, YYYY-MM-DD.'}, 'date_to': {'type': 'string', 'pattern': '^\\d{4}-\\d{2}-\\d{2}$', 'description': 'Inclusive filing end date, YYYY-MM-DD.'}, 'transaction_codes': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Exact SEC transaction codes such as P, S, A, M or G.', 'maxItems': 100}, 'include_derivative': {'type': 'boolean', 'default': True, 'description': 'Include derivative securities such as options.'}, 'include_amendments': {'type': 'boolean', 'default': True, 'description': 'Include amended Form 4/A filings.'}, 'max_filings': {'type': 'integer', 'minimum': 1, 'maximum': 1000, 'default': 100, 'description': 'Maximum ownership XML filings to inspect.'}, 'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 10, 'description': 'Maximum transaction rows to return.'}}, 'required': ['company'], 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'issuer_name': {'title': 'Issuer Name', 'description': 'Issuer name reported in the ownership document.', 'type': ['string', 'null']}, 'ticker': {'title': 'Ticker', 'description': 'Issuer trading symbol.', 'type': ['string', 'null']}, 'reporting_owner_names': {'title': 'Reporting Owner Names', 'description': 'Pipe-separated reporting-owner names.', 'type': ['string', 'null']}, 'officer_titles': {'title': 'Officer Titles', 'description': 'Pipe-separated reporting-owner officer titles.', 'type': ['string', 'null']}, 'transaction_id': {'title': 'Transaction ID', 'description': 'Stable accession, table type, and sequence identifier for this transaction row.', 'type': ['string', 'null']}, 'transaction_type': {'title': 'Transaction Type', 'description': 'Non-derivative or derivative table source.', 'type': ['string', 'null']}, 'transaction_date': {'title': 'Transaction Date', 'description': 'Transaction date in YYYY-MM-DD.', 'type': ['string', 'null']}, 'transaction_code': {'title': 'Transaction Code', 'description': 'SEC ownership transaction code.', 'type': ['string', 'null']}, 'acquired_disposed_code': {'title': 'Acquired or Disposed', 'description': 'A for acquired or D for disposed.', 'type': ['string', 'null']}, 'shares': {'title': 'Transaction Shares', 'description': 'Number of securities acquired or disposed.', 'type': ['number', 'null']}, 'price_per_share': {'title': 'Price Per Share', 'description': 'Transaction price per share when reported.', 'type': ['number', 'null']}, 'shares_owned_after': {'title': 'Shares Owned After', 'description': 'Securities beneficially owned after the transaction.', 'type': ['number', 'null']}, 'filing_date': {'title': 'Filing Date', 'description': 'Date the filing was submitted.', 'type': ['string', 'null']}, 'filing_url': {'title': 'Filing URL', 'description': 'Official SEC filing index URL.', 'type': ['string', 'null']}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
     {'name': 'federal_register_search', 'title': 'US Federal Register Rule and Notice Search', 'description': "Search official US Federal Register rules, proposed rules, notices, and presidential documents. Returns agencies, publication and effective dates, abstracts, citations, CFR references, dockets, comment links, and source documents.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/federal-register-search'.\n- Side Effects: Creates a billed Actor run and dataset on your Apify account; queries the official Federal Register API.\n- Authentication: Requires APIFY_TOKEN; no Federal Register key is required.\n- Latency & Limits: Typical runs take 5-30 seconds; timeout capped at 120 seconds.\n\nUsage Guidelines:\n- When to use: Use for rulemaking monitoring, regulatory research, agency-action tracking, comment-period discovery, and government-affairs workflows.\n- When NOT to use: Do not use as legal advice or assume a proposed rule is in force.\n- Named alternatives: Use 'sec_edgar_filings' for SEC company filings, or 'grants_gov_opportunity_search' for funding opportunities.", 'inputSchema': {'type': 'object', 'properties': {'query': {'type': 'string', 'minLength': 2, 'description': 'Free text across titles, abstracts, and indexed document content.'}, 'document_types': {'type': 'array', 'items': {'type': 'string', 'enum': ['RULE', 'PRORULE', 'NOTICE', 'PRESDOCU']}, 'uniqueItems': True, 'default': ['RULE', 'PRORULE'], 'description': 'Federal Register document types to include.'}, 'sort_order': {'type': 'string', 'enum': ['newest', 'oldest', 'relevance'], 'default': 'newest', 'description': 'Result ordering.'}, 'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 10, 'description': 'Maximum documents returned and billed.'}}, 'required': ['query'], 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'document_number': {'type': ['string', 'null'], 'description': 'Official Federal Register document number.'}, 'title': {'type': ['string', 'null'], 'description': 'Document title.'}, 'type': {'type': ['string', 'null'], 'description': 'Document type.'}, 'agencies': {'type': ['string', 'null'], 'description': 'Issuing agencies.'}, 'publication_date': {'type': ['string', 'null'], 'description': 'Publication date.'}, 'effective_on': {'type': ['string', 'null'], 'description': 'Effective date when supplied.'}, 'comments_close_on': {'type': ['string', 'null'], 'description': 'Public-comment deadline when supplied.'}, 'abstract': {'type': ['string', 'null'], 'description': 'Official abstract.'}, 'citation': {'type': ['string', 'null'], 'description': 'Federal Register citation.'}, 'cfr_references': {'type': ['string', 'null'], 'description': 'Code of Federal Regulations references.'}, 'docket_ids': {'type': ['string', 'null'], 'description': 'Associated docket identifiers.'}, 'comment_url': {'type': ['string', 'null'], 'description': 'Public-comment URL where available.'}, 'html_url': {'type': ['string', 'null'], 'description': 'Canonical document page.'}, 'pdf_url': {'type': ['string', 'null'], 'description': 'Official document PDF.'}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
     {'name': 'oregon_contractor_license_search', 'title': 'Oregon CCB Contractor License Search', 'description': "Search official Oregon Construction Contractors Board licence records by contractor or business name. Returns licence status and address, with optional endorsement, insurance, bond, associated-person, complaint, discipline, and unpaid-claim detail.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/or-contractor-license-search'.\n- Side Effects: Creates a billed Actor run and dataset on your Apify account; queries the public Oregon CCB registry.\n- Authentication: Requires APIFY_TOKEN.\n- Latency & Limits: Typical runs take 10-30 seconds without details and longer with detail enrichment; timeout capped at 120 seconds.\n\nUsage Guidelines:\n- When to use: Use for Oregon contractor vetting, licence verification, trade lead generation, and public complaint or bond research.\n- When NOT to use: Do not use for California-only searches, general company registration, or a final legal or insurance determination.\n- Named alternatives: Use 'us_contractor_license_search' for California and Oregon together, 'california_contractor_license_search' for CSLB, or 'us_business_entity_search' for general entities.", 'inputSchema': {'type': 'object', 'properties': {'search_query': {'type': 'string', 'minLength': 2, 'description': 'Full or partial Oregon contractor or business name.'}, 'include_details': {'type': 'boolean', 'default': False, 'description': 'Add endorsement, insurance, bond, associated-person, complaint, discipline, and unpaid-debt data.'}, 'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 10, 'description': 'Maximum licence records returned and billed.'}}, 'required': ['search_query'], 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'license_number': {'type': ['string', 'null'], 'description': 'Oregon CCB licence number.'}, 'business_name': {'type': ['string', 'null'], 'description': 'Registered business or DBA name.'}, 'status': {'type': ['string', 'null'], 'description': 'Board licence status.'}, 'address': {'type': ['string', 'null'], 'description': 'Published mailing address.'}, 'legal_name': {'type': ['string', 'null'], 'description': 'Legal licensee name from detail data.'}, 'expiration_date': {'type': ['string', 'null'], 'description': 'Current licence-period expiration date.'}, 'endorsement_type': {'type': ['string', 'null'], 'description': 'Work permitted by the licence endorsement.'}, 'phone': {'type': ['string', 'null'], 'description': 'Published business phone.'}, 'liability_insurer': {'type': ['string', 'null'], 'description': 'Current liability carrier.'}, 'liability_amount': {'type': ['string', 'null'], 'description': 'Current liability coverage amount.'}, 'complaint_history': {'type': ['string', 'null'], 'description': 'Whether complaints appear in the public ten-year history.'}, 'disciplinary_history': {'type': ['string', 'null'], 'description': 'Whether discipline appears in the public ten-year history.'}, 'unpaid_claims': {'type': ['string', 'null'], 'description': 'Public unpaid-claim amount.'}}, 'required': ['license_number', 'business_name']}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
     {'name': 'us_nonprofit_search', 'title': 'US Nonprofit and IRS Form 990 Search', 'description': "Search US nonprofit and charity records from ProPublica Nonprofit Explorer. Returns organization identity, EIN, location, classification, and reported revenue, with optional IRS Business Master File and Form 990 financial detail.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/us-nonprofit-search'.\n- Side Effects: Creates a billed Actor run and dataset on your Apify account; queries public nonprofit and IRS-derived records.\n- Authentication: Requires APIFY_TOKEN.\n- Latency & Limits: Typical runs take 10-30 seconds without details and longer with Form 990 enrichment; timeout capped at 120 seconds.\n\nUsage Guidelines:\n- When to use: Use for nonprofit discovery, EIN lookup, charity research, grant-market analysis, and public Form 990 financial screening.\n- When NOT to use: Do not use as a tax-exemption determination, charity recommendation, or substitute for the latest IRS record.\n- Named alternatives: Use 'grants_gov_opportunity_search' for funding opportunities, 'us_business_entity_search' for state-registered businesses, or 'company_registry_search' for UK, French, and LEI entities.", 'inputSchema': {'type': 'object', 'properties': {'search_query': {'type': 'string', 'minLength': 2, 'description': 'Organization name or nonprofit keyword.'}, 'include_details': {'type': 'boolean', 'default': False, 'description': 'Add IRS Business Master File fields and latest machine-readable Form 990 financials.'}, 'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 10, 'description': 'Maximum nonprofit records returned and billed.'}}, 'required': ['search_query'], 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'name': {'type': ['string', 'null'], 'description': 'Organization name.'}, 'ein': {'type': ['string', 'null'], 'description': 'Nine-digit IRS EIN.'}, 'city': {'type': ['string', 'null'], 'description': 'Organization city.'}, 'state': {'type': ['string', 'null'], 'description': 'State code.'}, 'ntee_classification': {'type': ['string', 'null'], 'description': 'Human-readable nonprofit activity classification.'}, 'revenue_amount': {'type': ['integer', 'null'], 'description': 'Latest displayed revenue normalized to dollars.'}, 'revenue_year': {'type': ['string', 'null'], 'description': 'Fiscal year for displayed revenue.'}, 'profile_url': {'type': ['string', 'null'], 'description': 'Public Nonprofit Explorer profile.'}, 'ruling_date': {'type': ['string', 'null'], 'description': 'IRS exemption ruling date; detail mode.'}, 'latest_filing_year': {'type': ['integer', 'null'], 'description': 'Newest annual filing year; detail mode.'}, 'latest_filing_pdf_url': {'type': ['string', 'null'], 'description': 'Newest Form 990 PDF link; detail mode.'}, 'total_revenue': {'type': ['integer', 'null'], 'description': 'Machine-readable Form 990 total revenue; detail mode.'}, 'total_expenses': {'type': ['integer', 'null'], 'description': 'Machine-readable Form 990 total expenses; detail mode.'}, 'total_assets': {'type': ['integer', 'null'], 'description': 'Machine-readable Form 990 year-end assets; detail mode.'}}, 'required': ['name']}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
-    {'name': 'app_store_reviews_search', 'title': 'Apple App Store Reviews and App Metadata', 'description': "Search the Apple App Store and return customer reviews with star ratings, review text, the app version each review was written against, and full app metadata - across any storefront.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/app-store-reviews-search'.\n- Side Effects: Strictly read-only; reads Apple's public search, lookup and review endpoints.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typical run duration is 5-30 seconds; Apple caps the public review feed at 500 reviews per app per storefront; timeout capped at 120 seconds.\n\nUsage Guidelines:\n- When to use: Use for iOS app reviews and ratings, App Store metadata, release-version sentiment, ASO and competitor research, or to pair with Android data for a cross-platform view.\n- When NOT to use: Do not use for Android reviews (use 'google_play_reviews_search'), for employer reviews, for app download estimates, or for Mac-only titles.\n- Named alternatives: Use 'google_play_reviews_search' for the Android half of the same product, 'google_maps_search' for business reviews, or 'youtube_video_search' for video sentiment.", 'inputSchema': {'type': 'object', 'properties': {'search_query': {'type': 'string', 'minLength': 2, 'description': "Find apps by name or keyword, as you would in App Store search (e.g. 'language learning'). Omit when app_ids is given."}, 'app_ids': {'type': 'array', 'items': {'type': 'string'}, 'description': "Specific apps as numeric track IDs ('570060128'), bundle IDs ('com.duolingo.DuolingoMobile') or App Store URLs. Overrides search_query."}, 'countries': {'type': 'array', 'items': {'type': 'string'}, 'default': ['us'], 'description': "Two-letter App Store storefronts to collect from, e.g. ['us','gb']. Reviews differ per storefront. Defaults to ['us']."}, 'include_reviews': {'type': 'boolean', 'default': True, 'description': 'Collect reviews as well as app metadata. Set false for a fast metadata-only survey of a category.'}, 'max_reviews_per_app': {'type': 'integer', 'minimum': 0, 'maximum': 500, 'default': 100, 'description': "Upper bound on reviews per app per storefront. Apple's public feed caps at 500. Defaults to 100."}, 'min_rating': {'type': 'integer', 'minimum': 1, 'maximum': 5, 'description': 'Keep only reviews at or above this star rating, e.g. 4 for positive quotes.'}, 'max_rating': {'type': 'integer', 'minimum': 1, 'maximum': 5, 'description': 'Keep only reviews at or below this star rating, e.g. 2 for complaint mining.'}, 'recent_days': {'type': 'integer', 'minimum': 1, 'maximum': 3650, 'description': 'Keep only reviews posted within this many days, e.g. 30 for the last month.'}, 'max_results': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 25, 'description': 'Maximum rows to return and bill across every app and storefront. Defaults to 25. At most 100 per call.'}}, 'required': []}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'description': 'App Store reviews, or app-metadata rows when include_reviews is false.', 'items': {'type': 'object', 'properties': {'record_type': {'type': 'string', 'description': 'review or app.'}, 'app_id': {'type': 'string', 'description': "Apple's numeric track ID."}, 'app_name': {'type': 'string', 'description': 'Store title of the app.'}, 'app_url': {'type': 'string', 'description': 'Canonical App Store listing URL.'}, 'country': {'type': 'string', 'description': 'Storefront the row came from.'}, 'developer': {'type': 'string', 'description': 'Seller name.'}, 'primary_genre': {'type': 'string', 'description': 'Main App Store category.'}, 'app_average_rating': {'type': 'number', 'description': 'Lifetime average star rating.'}, 'app_rating_count': {'type': 'integer', 'description': 'Number of ratings behind that average.'}, 'app_version': {'type': 'string', 'description': 'Current version on the store.'}, 'app_updated': {'type': 'string', 'description': 'ISO timestamp the current version shipped.'}, 'review_id': {'type': 'string', 'description': "Apple's review identifier, unique per storefront."}, 'review_title': {'type': 'string', 'description': "Reviewer's headline."}, 'review_body': {'type': 'string', 'description': 'Full review text.'}, 'review_rating': {'type': 'integer', 'description': 'Star rating, 1 to 5.'}, 'review_author': {'type': 'string', 'description': 'Reviewer nickname.'}, 'review_version': {'type': 'string', 'description': 'App version the review was written against.'}, 'review_updated': {'type': 'string', 'description': 'ISO timestamp the review was posted or edited.'}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': True, 'openWorldHint': True}},
-    {'name': 'apple_app_store_data', 'title': 'Apple App Store Search, App Details & Top Charts', 'description': "Get Apple App Store data from Apple's own public endpoints in one call: keyword search results, exact app records by id or URL, and the top-free / top-paid / top-grossing charts for any store country. Each row carries app id, bundle id, name, developer, price, rating and rating count, genre, version, release/update dates and the App Store URL.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/apple-app-store-scraper'.\n- Side Effects: Reads Apple's public iTunes endpoints and creates a billed Actor run and dataset on your Apify account. No login, no API key, no browser.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typically 2-10 seconds; starts from $0.002 per row plus a small per-run start fee. One call returns at most 100 rows, and every row the Actor produces is billed, so keep keywords x countries x limit (plus charts x countries x limit) at or below 100.\n\nUsage Guidelines:\n- When to use: Use for ASO keyword research, app market and chart tracking, competitor app metadata, or building app datasets for analysis and AI pipelines.\n- When NOT to use: Do not use for app reviews, for Google Play or other stores, or for private analytics such as downloads and revenue, which Apple does not publish.\n- Named alternatives: Use 'app_store_reviews_search' for iOS customer reviews and ratings; use 'google_play_reviews_search' for Android apps.\n\nHonest limits: chart rows come from Apple's legacy top-charts feed and therefore have no rating or version fields (rating is null); keyword search returns whatever Apple returns for that country, and a run that returns zero rows fails loudly instead of charging for an empty dataset.", 'inputSchema': {'type': 'object', 'properties': {'search_terms': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 5, 'description': 'App Store search keywords. Each keyword returns up to limit_per_term apps per country. Leave out (or pass []) when you only want app details or charts; nothing is searched then.'}, 'app_ids': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 50, 'description': "Numeric Apple app ids ('284882215') or apps.apple.com URLs to get exact app records instead of search results."}, 'charts': {'type': 'array', 'items': {'type': 'string', 'enum': ['top-free', 'top-paid', 'top-grossing']}, 'maxItems': 3, 'description': 'Also collect these top charts for each country.'}, 'countries': {'type': 'array', 'items': {'type': 'string', 'minLength': 2, 'maxLength': 2}, 'default': ['us'], 'description': 'Two-letter App Store country codes (us, gb, de, jp, ...). Each country is queried separately; defaults to us.', 'maxItems': 5}, 'limit_per_term': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 25, 'description': 'Maximum apps returned per keyword. Each row is billed; defaults to 25.'}, 'limit_per_chart': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 25, 'description': 'Maximum entries returned per chart. Each row is billed; defaults to 25.'}}, 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'rowType': {'type': ['string', 'null'], 'title': 'Row type', 'description': "'app' for search or lookup rows, 'chart' for top-chart rows."}, 'appId': {'type': ['string', 'null'], 'title': 'App ID', 'description': 'Apple track id; primary key of an app.'}, 'bundleId': {'type': ['string', 'null'], 'title': 'Bundle ID', 'description': 'iOS bundle identifier.'}, 'name': {'type': ['string', 'null'], 'title': 'App name', 'description': 'App Store name.'}, 'developer': {'type': ['string', 'null'], 'title': 'Developer', 'description': 'Artist/developer name.'}, 'sellerName': {'type': ['string', 'null'], 'title': 'Seller', 'description': 'Seller name on the App Store record.'}, 'url': {'type': ['string', 'null'], 'title': 'App Store URL', 'description': 'Canonical public App Store page.'}, 'iconUrl': {'type': ['string', 'null'], 'title': 'Icon URL', 'description': 'App artwork URL.'}, 'country': {'type': ['string', 'null'], 'title': 'Country', 'description': 'Store country code the row came from.'}, 'foundBy': {'type': ['string', 'null'], 'title': 'Found by', 'description': 'How the row was found: search, lookup or chart.'}, 'searchTerm': {'type': ['string', 'null'], 'title': 'Search term', 'description': 'Keyword that produced the row, when found by search.'}, 'chart': {'type': ['string', 'null'], 'title': 'Chart', 'description': 'Chart name for chart rows.'}, 'rank': {'type': ['integer', 'null'], 'title': 'Rank', 'description': 'Chart position, starting at 1.'}, 'price': {'type': ['number', 'null'], 'title': 'Price', 'description': 'Price in the store currency; 0 means free.'}, 'formattedPrice': {'type': ['string', 'null'], 'title': 'Formatted price', 'description': "Price as displayed, e.g. 'Free' or '$4.99'."}, 'currency': {'type': ['string', 'null'], 'title': 'Currency', 'description': 'Store currency code.'}, 'rating': {'type': ['number', 'null'], 'title': 'Rating', 'description': 'Average rating across all versions; null on chart rows.'}, 'ratingsCount': {'type': ['integer', 'null'], 'title': 'Ratings count', 'description': 'Number of ratings; null on chart rows.'}, 'primaryGenre': {'type': ['string', 'null'], 'title': 'Primary genre', 'description': 'Main App Store category.'}, 'version': {'type': ['string', 'null'], 'title': 'Version', 'description': 'Current version string; null on chart rows.'}, 'released': {'type': ['string', 'null'], 'title': 'Released', 'description': 'Release date.'}, 'updated': {'type': ['string', 'null'], 'title': 'Updated', 'description': 'Last update date.'}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
-    {'name': 'apple_podcasts_data', 'title': 'Apple Podcasts Search & Episode Feeds', 'description': "Get Apple Podcasts data from Apple's public directory plus each show's own public RSS feed in one call: keyword search across store countries, exact shows by Apple id / podcasts.apple.com URL / any RSS feed URL, and the newest episodes of each show with publication date, duration, audio file URL and episode page URL. Podcast rows carry Apple id, name, publisher, genre, artwork, Apple page URL, feed URL and reported episode count; episode rows carry title, episode and season number, publishedAt (ISO 8601), durationSeconds, audioUrl, episodeUrl and feed guid.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/apple-podcasts-scraper'.\n- Side Effects: Reads Apple's public iTunes search/lookup endpoints and public podcast RSS feeds; creates a billed Actor run and dataset on your Apify account. No login, no API key, no browser.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typically a few seconds to a minute depending on how many feeds are read (20s timeout per feed, up to 100 targets per run). Starts from $0.0015 per row plus a small per-run start fee. One call returns at most 100 rows, and every row the Actor produces is billed (one row per show plus one per episode), so keep shows x (1 + max_episodes_per_podcast) at or below 100.\n\nUsage Guidelines:\n- When to use: Use to build podcast or episode datasets, monitor new episodes of specific shows, research shows by keyword or genre, or feed episode metadata into transcription and AI pipelines.\n- When NOT to use: Do not use for transcripts or audio files themselves (this returns metadata and audio URLs only), for Apple Podcasts ratings or reviews (Apple publishes no reliably fetchable form of them), or for Spotify-only or private/paywalled shows.\n- Named alternatives: Use 'apple_app_store_data' for App Store apps; use a dedicated transcription Actor when you need spoken-word text.\n\nHonest limits: episodes come from each show's public RSS feed, so fields a publisher does not state (duration, episode number, season) are returned as null rather than invented; shows that publish no public feed are logged and skipped; a run that can read nothing fails loudly instead of charging for an empty dataset. Directory search is capped at 200 shows per keyword by Apple.", 'inputSchema': {'type': 'object', 'properties': {'search_terms': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 5, 'description': 'Podcast keywords to search in the Apple Podcasts directory. Each keyword returns up to max_podcasts_per_term shows per country. Leave out (or pass []) when you only pass podcast_refs; nothing is searched then.'}, 'podcast_refs': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 20, 'description': "Exact shows to read: numeric Apple podcast ids ('1236907421'), podcasts.apple.com URLs, or any public RSS feed URL."}, 'countries': {'type': 'array', 'items': {'type': 'string', 'minLength': 2, 'maxLength': 2}, 'default': ['us'], 'description': 'Two-letter Apple Podcasts store codes (us, gb, de, jp, ...). Each country is searched separately and tagged on the row; defaults to us.', 'maxItems': 5}, 'max_podcasts_per_term': {'type': 'integer', 'minimum': 1, 'maximum': 20, 'default': 3, 'description': 'How many shows to take per keyword. Each show is a billed row and adds its episodes; defaults to 3.'}, 'max_episodes_per_podcast': {'type': 'integer', 'minimum': 0, 'maximum': 100, 'default': 20, 'description': 'How many of the newest episodes to return per show. Set 0 for podcast metadata only. Each row is billed; defaults to 20.'}}, 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'rowType': {'type': ['string', 'null'], 'title': 'Row type', 'description': "'podcast' for a show row, 'episode' for an episode row."}, 'podcastId': {'type': ['string', 'null'], 'title': 'Podcast ID', 'description': 'Apple collection id of the show.'}, 'name': {'type': ['string', 'null'], 'title': 'Show name', 'description': 'Show name on the podcast row.'}, 'artist': {'type': ['string', 'null'], 'title': 'Publisher', 'description': 'Publisher / artist name on the podcast row.'}, 'feedUrl': {'type': ['string', 'null'], 'title': 'RSS feed URL', 'description': 'Public RSS feed of the show.'}, 'itunesUrl': {'type': ['string', 'null'], 'title': 'Apple Podcasts URL', 'description': 'Canonical Apple Podcasts page for the show.'}, 'genre': {'type': ['string', 'null'], 'title': 'Genre', 'description': 'Apple primary genre.'}, 'artworkUrl': {'type': ['string', 'null'], 'title': 'Artwork URL', 'description': 'Show artwork image URL.'}, 'country': {'type': ['string', 'null'], 'title': 'Country', 'description': 'Store country code the row came from.'}, 'searchTerm': {'type': ['string', 'null'], 'title': 'Search term', 'description': 'Keyword that found the show, when found by search.'}, 'reportedEpisodeCount': {'type': ['integer', 'null'], 'title': 'Reported episode count', 'description': 'Episode count Apple reports for the show.'}, 'latestReleaseDate': {'type': ['string', 'null'], 'title': 'Latest release date', 'description': 'Newest release date Apple reports for the show.'}, 'episodesInFeed': {'type': ['integer', 'null'], 'title': 'Episodes in feed', 'description': 'How many episodes the RSS feed currently lists.'}, 'podcastName': {'type': ['string', 'null'], 'title': 'Show name (episode row)', 'description': 'Show the episode belongs to.'}, 'title': {'type': ['string', 'null'], 'title': 'Episode title', 'description': 'Episode title.'}, 'episodeNumber': {'type': ['integer', 'null'], 'title': 'Episode number', 'description': 'Episode number when the feed states it; otherwise null.'}, 'seasonNumber': {'type': ['integer', 'null'], 'title': 'Season number', 'description': 'Season number when the feed states it; otherwise null.'}, 'publishedAt': {'type': ['string', 'null'], 'title': 'Published at', 'description': 'Publication date, ISO 8601.'}, 'durationSeconds': {'type': ['integer', 'null'], 'title': 'Duration (seconds)', 'description': 'Episode duration in seconds when the feed states it; otherwise null.'}, 'audioUrl': {'type': ['string', 'null'], 'title': 'Audio URL', 'description': 'Direct audio file URL from the feed enclosure.'}, 'episodeUrl': {'type': ['string', 'null'], 'title': 'Episode URL', 'description': 'Episode web page from the feed link.'}, 'guid': {'type': ['string', 'null'], 'title': 'GUID', 'description': 'Feed GUID of the episode.'}, 'scrapedAt': {'type': ['string', 'null'], 'title': 'Scraped at', 'description': 'When the row was collected, ISO 8601.'}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
-    {'name': 'shopify_catalog_products', 'title': 'Shopify Store Products, Prices & Stock', 'description': "Read the full public product catalog of any Shopify store, collection or single product and return one row per product (or one row per variant): title, product URL, vendor, product type, tags, SKU list, price range, compare-at price, stock status, variant-level prices and availability, option names/values, image URLs and updated timestamps.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/shopify-catalog-prices-scraper'.\n- Side Effects: Reads the store's public /products.json feed and creates a billed Actor run and dataset on your Apify account. No login, cookies or proxies are used.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typically 1-5 seconds per store for a few hundred products; starts from $0.001 per row plus a small per-run start fee. One call returns at most 100 rows, and every row the Actor produces is billed, so keep stores x max_products at or below 100 (one_row_per_variant multiplies rows by the variant count).\n\nUsage Guidelines:\n- When to use: Use for price monitoring, competitor catalog research, stock checks, SKU harvesting and product-feed building for public Shopify storefronts.\n- When NOT to use: Do not use for stores whose products.json is disabled or password-protected (they return 404 and are reported in the run log), for private customer or order data, or for non-Shopify shops (the WooCommerce Store API is a different endpoint).\n- Named alternatives: Use 'apple_app_store_data' for iOS app metadata and chart rankings; use the marketplace lead-database Actors when you need merchant contact emails rather than product data.\n\nHonest limits: prices are in the store's own currency (Shopify's public feed never states a currency, so none is invented); pagination stops at max_products per store or the end of the feed, whichever comes first; a run that returns zero rows fails loudly rather than reporting success.", 'inputSchema': {'type': 'object', 'properties': {'stores': {'type': 'array', 'items': {'type': 'string', 'minLength': 3}, 'minItems': 1, 'maxItems': 5, 'description': "Public Shopify stores to read: a domain ('allbirds.com'), a full collection URL ('https://store.com/collections/sale') or a single product URL."}, 'max_products': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 25, 'description': 'Stop after this many products per store. Each returned product (or variant) is one billed row; defaults to 25.'}, 'one_row_per_variant': {'type': 'boolean', 'default': False, 'description': 'Return one row per variant instead of one per product, for SKU-level price and stock data. Each row is billed.'}, 'only_in_stock': {'type': 'boolean', 'default': False, 'description': 'Skip products whose variants are all out of stock.'}}, 'required': ['stores'], 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'storeDomain': {'type': ['string', 'null'], 'title': 'Store domain', 'description': 'Domain the products were read from.'}, 'productId': {'type': ['string', 'null'], 'title': 'Product ID', 'description': 'Shopify numeric product id as a string; primary key within a store.'}, 'title': {'type': ['string', 'null'], 'title': 'Product title', 'description': 'Merchant product name.'}, 'handle': {'type': ['string', 'null'], 'title': 'Handle', 'description': 'URL slug of the product.'}, 'url': {'type': ['string', 'null'], 'title': 'Product URL', 'description': 'Canonical public product page URL.'}, 'vendor': {'type': ['string', 'null'], 'title': 'Vendor', 'description': 'Brand or vendor field as set by the merchant.'}, 'productType': {'type': ['string', 'null'], 'title': 'Product type', 'description': 'Merchant product type/category label.'}, 'tags': {'type': ['array', 'null'], 'items': {'type': 'string'}, 'title': 'Tags', 'description': 'Merchant tags.'}, 'collection': {'type': ['string', 'null'], 'title': 'Collection', 'description': 'Collection handle when a collection URL was scraped.'}, 'minPrice': {'type': ['number', 'null'], 'title': 'Min price', 'description': "Lowest variant price, in the store's own currency."}, 'maxPrice': {'type': ['number', 'null'], 'title': 'Max price', 'description': "Highest variant price, in the store's own currency."}, 'compareAtMax': {'type': ['number', 'null'], 'title': 'Max compare-at price', 'description': 'Highest compare-at (original) price, when the merchant sets one.'}, 'available': {'type': ['boolean', 'null'], 'title': 'Any variant in stock', 'description': 'True if at least one variant is available.'}, 'variantCount': {'type': ['integer', 'null'], 'title': 'Variant count', 'description': 'Number of variants on the product.'}, 'availableVariantCount': {'type': ['integer', 'null'], 'title': 'Available variants', 'description': 'Number of variants currently in stock.'}, 'skus': {'type': ['array', 'null'], 'items': {'type': 'string'}, 'title': 'SKUs', 'description': 'All non-empty SKUs of the product.'}, 'updatedAt': {'type': ['string', 'null'], 'title': 'Updated at', 'description': "ISO timestamp of the product's last update in the store."}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
+    {'name': 'apple_podcasts_data', 'title': 'Apple Podcasts Search & Episode Feeds', 'description': "Get Apple Podcasts data from Apple's public directory plus each show's own public RSS feed in one call: keyword search across store countries, exact shows by Apple id / podcasts.apple.com URL / any RSS feed URL, and the newest episodes of each show with publication date, duration, audio file URL and episode page URL. Podcast rows carry Apple id, name, publisher, genre, artwork, Apple page URL, feed URL and reported episode count; episode rows carry title, episode and season number, publishedAt (ISO 8601), durationSeconds, audioUrl, episodeUrl and feed guid.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/apple-podcasts-scraper'.\n- Side Effects: Reads Apple's public iTunes search/lookup endpoints and public podcast RSS feeds; creates a billed Actor run and dataset on your Apify account. No login, no API key, no browser.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typically a few seconds to a minute depending on how many feeds are read (20s timeout per feed, up to 100 targets per run). Starts from $0.0015 per row plus a small per-run start fee. One call returns at most 100 rows, and every row the Actor produces is billed (one row per show plus one per episode), so keep shows x (1 + max_episodes_per_podcast) at or below 100.\n\nUsage Guidelines:\n- When to use: Use to build podcast or episode datasets, monitor new episodes of specific shows, research shows by keyword or genre, or feed episode metadata into transcription and AI pipelines.\n- When NOT to use: Do not use for transcripts or audio files themselves (this returns metadata and audio URLs only), for Apple Podcasts ratings or reviews (Apple publishes no reliably fetchable form of them), or for Spotify-only or private/paywalled shows.\n- Named alternatives: Use a dedicated transcription Actor when you need spoken-word text.\n\nHonest limits: episodes come from each show's public RSS feed, so fields a publisher does not state (duration, episode number, season) are returned as null rather than invented; shows that publish no public feed are logged and skipped; a run that can read nothing fails loudly instead of charging for an empty dataset. Directory search is capped at 200 shows per keyword by Apple.", 'inputSchema': {'type': 'object', 'properties': {'search_terms': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 5, 'description': 'Podcast keywords to search in the Apple Podcasts directory. Each keyword returns up to max_podcasts_per_term shows per country. Leave out (or pass []) when you only pass podcast_refs; nothing is searched then.'}, 'podcast_refs': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 20, 'description': "Exact shows to read: numeric Apple podcast ids ('1236907421'), podcasts.apple.com URLs, or any public RSS feed URL."}, 'countries': {'type': 'array', 'items': {'type': 'string', 'minLength': 2, 'maxLength': 2}, 'default': ['us'], 'description': 'Two-letter Apple Podcasts store codes (us, gb, de, jp, ...). Each country is searched separately and tagged on the row; defaults to us.', 'maxItems': 5}, 'max_podcasts_per_term': {'type': 'integer', 'minimum': 1, 'maximum': 20, 'default': 3, 'description': 'How many shows to take per keyword. Each show is a billed row and adds its episodes; defaults to 3.'}, 'max_episodes_per_podcast': {'type': 'integer', 'minimum': 0, 'maximum': 100, 'default': 20, 'description': 'How many of the newest episodes to return per show. Set 0 for podcast metadata only. Each row is billed; defaults to 20.'}}, 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'rowType': {'type': ['string', 'null'], 'title': 'Row type', 'description': "'podcast' for a show row, 'episode' for an episode row."}, 'podcastId': {'type': ['string', 'null'], 'title': 'Podcast ID', 'description': 'Apple collection id of the show.'}, 'name': {'type': ['string', 'null'], 'title': 'Show name', 'description': 'Show name on the podcast row.'}, 'artist': {'type': ['string', 'null'], 'title': 'Publisher', 'description': 'Publisher / artist name on the podcast row.'}, 'feedUrl': {'type': ['string', 'null'], 'title': 'RSS feed URL', 'description': 'Public RSS feed of the show.'}, 'itunesUrl': {'type': ['string', 'null'], 'title': 'Apple Podcasts URL', 'description': 'Canonical Apple Podcasts page for the show.'}, 'genre': {'type': ['string', 'null'], 'title': 'Genre', 'description': 'Apple primary genre.'}, 'artworkUrl': {'type': ['string', 'null'], 'title': 'Artwork URL', 'description': 'Show artwork image URL.'}, 'country': {'type': ['string', 'null'], 'title': 'Country', 'description': 'Store country code the row came from.'}, 'searchTerm': {'type': ['string', 'null'], 'title': 'Search term', 'description': 'Keyword that found the show, when found by search.'}, 'reportedEpisodeCount': {'type': ['integer', 'null'], 'title': 'Reported episode count', 'description': 'Episode count Apple reports for the show.'}, 'latestReleaseDate': {'type': ['string', 'null'], 'title': 'Latest release date', 'description': 'Newest release date Apple reports for the show.'}, 'episodesInFeed': {'type': ['integer', 'null'], 'title': 'Episodes in feed', 'description': 'How many episodes the RSS feed currently lists.'}, 'podcastName': {'type': ['string', 'null'], 'title': 'Show name (episode row)', 'description': 'Show the episode belongs to.'}, 'title': {'type': ['string', 'null'], 'title': 'Episode title', 'description': 'Episode title.'}, 'episodeNumber': {'type': ['integer', 'null'], 'title': 'Episode number', 'description': 'Episode number when the feed states it; otherwise null.'}, 'seasonNumber': {'type': ['integer', 'null'], 'title': 'Season number', 'description': 'Season number when the feed states it; otherwise null.'}, 'publishedAt': {'type': ['string', 'null'], 'title': 'Published at', 'description': 'Publication date, ISO 8601.'}, 'durationSeconds': {'type': ['integer', 'null'], 'title': 'Duration (seconds)', 'description': 'Episode duration in seconds when the feed states it; otherwise null.'}, 'audioUrl': {'type': ['string', 'null'], 'title': 'Audio URL', 'description': 'Direct audio file URL from the feed enclosure.'}, 'episodeUrl': {'type': ['string', 'null'], 'title': 'Episode URL', 'description': 'Episode web page from the feed link.'}, 'guid': {'type': ['string', 'null'], 'title': 'GUID', 'description': 'Feed GUID of the episode.'}, 'scrapedAt': {'type': ['string', 'null'], 'title': 'Scraped at', 'description': 'When the row was collected, ISO 8601.'}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
+    {'name': 'shopify_catalog_products', 'title': 'Shopify Store Products, Prices & Stock', 'description': "Read the full public product catalog of any Shopify store, collection or single product and return one row per product (or one row per variant): title, product URL, vendor, product type, tags, SKU list, price range, compare-at price, stock status, variant-level prices and availability, option names/values, image URLs and updated timestamps.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/shopify-catalog-prices-scraper'.\n- Side Effects: Reads the store's public /products.json feed and creates a billed Actor run and dataset on your Apify account. No login, cookies or proxies are used.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typically 1-5 seconds per store for a few hundred products; starts from $0.001 per row plus a small per-run start fee. One call returns at most 100 rows, and every row the Actor produces is billed, so keep stores x max_products at or below 100 (one_row_per_variant multiplies rows by the variant count).\n\nUsage Guidelines:\n- When to use: Use for price monitoring, competitor catalog research, stock checks, SKU harvesting and product-feed building for public Shopify storefronts.\n- When NOT to use: Do not use for stores whose products.json is disabled or password-protected (they return 404 and are reported in the run log), for private customer or order data, or for non-Shopify shops (the WooCommerce Store API is a different endpoint).\n- Named alternatives: Use the marketplace lead-database Actors when you need merchant contact emails rather than product data.\n\nHonest limits: prices are in the store's own currency (Shopify's public feed never states a currency, so none is invented); pagination stops at max_products per store or the end of the feed, whichever comes first; a run that returns zero rows fails loudly rather than reporting success.", 'inputSchema': {'type': 'object', 'properties': {'stores': {'type': 'array', 'items': {'type': 'string', 'minLength': 3}, 'minItems': 1, 'maxItems': 5, 'description': "Public Shopify stores to read: a domain ('allbirds.com'), a full collection URL ('https://store.com/collections/sale') or a single product URL."}, 'max_products': {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 25, 'description': 'Stop after this many products per store. Each returned product (or variant) is one billed row; defaults to 25.'}, 'one_row_per_variant': {'type': 'boolean', 'default': False, 'description': 'Return one row per variant instead of one per product, for SKU-level price and stock data. Each row is billed.'}, 'only_in_stock': {'type': 'boolean', 'default': False, 'description': 'Skip products whose variants are all out of stock.'}}, 'required': ['stores'], 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'storeDomain': {'type': ['string', 'null'], 'title': 'Store domain', 'description': 'Domain the products were read from.'}, 'productId': {'type': ['string', 'null'], 'title': 'Product ID', 'description': 'Shopify numeric product id as a string; primary key within a store.'}, 'title': {'type': ['string', 'null'], 'title': 'Product title', 'description': 'Merchant product name.'}, 'handle': {'type': ['string', 'null'], 'title': 'Handle', 'description': 'URL slug of the product.'}, 'url': {'type': ['string', 'null'], 'title': 'Product URL', 'description': 'Canonical public product page URL.'}, 'vendor': {'type': ['string', 'null'], 'title': 'Vendor', 'description': 'Brand or vendor field as set by the merchant.'}, 'productType': {'type': ['string', 'null'], 'title': 'Product type', 'description': 'Merchant product type/category label.'}, 'tags': {'type': ['array', 'null'], 'items': {'type': 'string'}, 'title': 'Tags', 'description': 'Merchant tags.'}, 'collection': {'type': ['string', 'null'], 'title': 'Collection', 'description': 'Collection handle when a collection URL was scraped.'}, 'minPrice': {'type': ['number', 'null'], 'title': 'Min price', 'description': "Lowest variant price, in the store's own currency."}, 'maxPrice': {'type': ['number', 'null'], 'title': 'Max price', 'description': "Highest variant price, in the store's own currency."}, 'compareAtMax': {'type': ['number', 'null'], 'title': 'Max compare-at price', 'description': 'Highest compare-at (original) price, when the merchant sets one.'}, 'available': {'type': ['boolean', 'null'], 'title': 'Any variant in stock', 'description': 'True if at least one variant is available.'}, 'variantCount': {'type': ['integer', 'null'], 'title': 'Variant count', 'description': 'Number of variants on the product.'}, 'availableVariantCount': {'type': ['integer', 'null'], 'title': 'Available variants', 'description': 'Number of variants currently in stock.'}, 'skus': {'type': ['array', 'null'], 'items': {'type': 'string'}, 'title': 'SKUs', 'description': 'All non-empty SKUs of the product.'}, 'updatedAt': {'type': ['string', 'null'], 'title': 'Updated at', 'description': "ISO timestamp of the product's last update in the store."}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
     {'name': 'company_job_postings', 'title': 'Company Job Postings (Greenhouse, Lever, Ashby)', 'description': "Collect live job postings straight from company career boards in one call: one row per open job with company, ATS, job id, title, location, department, employment type, workplace type, posting date, apply URL, salary text when the board publishes it, and the description as plain text (optional). Give it board tokens or career-page URLs for Greenhouse ('stripe'), Lever ('leverdemo') or Ashby ('ramp'). A call must name at least one board.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/job-postings-scraper'.\n- Side Effects: Reads each platform's public job-board JSON endpoint (the same data the company's own careers page loads) and creates a billed Actor run and dataset on your Apify account. No login, no API key, no cookies, no browser.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typically 2-20 seconds. $0.003 per job row plus $0.005 per run. This tool sends at most 3 boards per platform and at most 10 jobs per board, so one call bills at most 90 rows; raise max_jobs_per_company only if you want larger boards. (The Actor itself accepts more boards and jobs when called directly on Apify.)\n\nUsage Guidelines:\n- When to use: Use for hiring-signal lead lists (which accounts are opening which roles), job-market research across a handful of companies, recruiting and competitor intel, or filling a job board or newsletter with fresh roles from companies you choose.\n- When NOT to use: Do not use for closed or archived postings (boards expose currently open jobs only), for LinkedIn, Indeed or ZipRecruiter aggregator data, or for Workable boards (its public endpoint rate-limits datacenter IPs and is deliberately not supported).\n- Named alternatives: the other tools in this package cover Shopify catalogs, app stores, podcasts and newsletters, not job boards.\n\nHonest limits: only Greenhouse, Lever and Ashby are supported; a private or removed board returns nothing for that company and the run continues with the rest; boards that publish no posting date or salary leave those fields null rather than inventing them; descriptions are trimmed to 4,000 characters. Board lists are sent explicitly on every call, so an omitted platform is skipped, never replaced by a hidden default search.", 'inputSchema': {'type': 'object', 'properties': {'greenhouse': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 3, 'description': "Up to 3 Greenhouse board tokens or URLs, e.g. 'stripe' or 'https://boards.greenhouse.io/stripe'. Leave out to skip Greenhouse."}, 'lever': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 3, 'description': "Up to 3 Lever board tokens or URLs, e.g. 'leverdemo' or 'https://jobs.lever.co/leverdemo'. Leave out to skip Lever."}, 'ashby': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 3, 'description': "Up to 3 Ashby organisation names or URLs, e.g. 'ramp' or 'https://jobs.ashbyhq.com/ramp'. Leave out to skip Ashby."}, 'max_jobs_per_company': {'type': 'integer', 'minimum': 1, 'maximum': 10, 'default': 4, 'description': 'Upper limit of postings returned per board (hard maximum 10). Each row is a billed result.'}, 'include_description': {'type': 'boolean', 'default': True, 'description': 'When true, each row carries the posting description as plain text trimmed to 4,000 characters. Set false for a smaller, faster dataset.'}, 'query': {'type': 'string', 'default': '', 'description': "Optional keyword filter applied to job title and description, e.g. 'engineer'. Leave empty for all jobs."}, 'posted_within_days': {'type': 'integer', 'minimum': 0, 'maximum': 90, 'default': 0, 'description': 'Keep only jobs posted in the last N days. 0 means no date filter; boards that expose no date are kept.'}}, 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'rowType': {'type': ['string', 'null'], 'title': 'Row type', 'description': "Always 'job'."}, 'ats': {'type': ['string', 'null'], 'title': 'ATS', 'description': 'Source platform: greenhouse, lever or ashby.'}, 'company': {'type': ['string', 'null'], 'title': 'Company', 'description': 'Board/company identifier as requested.'}, 'jobId': {'type': ['string', 'null'], 'title': 'Job ID', 'description': 'Posting id on the source platform.'}, 'title': {'type': ['string', 'null'], 'title': 'Title', 'description': 'Job title.'}, 'location': {'type': ['string', 'null'], 'title': 'Location', 'description': 'Location text as the board states it.'}, 'department': {'type': ['string', 'null'], 'title': 'Department', 'description': 'Department or team, when the board publishes one.'}, 'employmentType': {'type': ['string', 'null'], 'title': 'Employment type', 'description': 'Full-time, contract, etc. when stated; otherwise null.'}, 'workplaceType': {'type': ['string', 'null'], 'title': 'Workplace type', 'description': 'Remote, hybrid or on-site when stated; otherwise null.'}, 'postedAt': {'type': ['string', 'null'], 'title': 'Posted at', 'description': 'Posting date, ISO 8601, when the board exposes it.'}, 'url': {'type': ['string', 'null'], 'title': 'URL', 'description': 'Public apply/listing URL.'}, 'salaryText': {'type': ['string', 'null'], 'title': 'Salary text', 'description': 'Salary range as published by the board, otherwise null.'}, 'description': {'type': ['string', 'null'], 'title': 'Description', 'description': 'Plain-text posting description, max 4,000 characters; null when include_description is false.'}, 'scrapedAt': {'type': ['string', 'null'], 'title': 'Scraped at', 'description': 'When the row was collected, ISO 8601.'}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
     {'name': 'substack_posts', 'title': 'Substack Publication Posts & Keyword Search', 'description': "Read public Substack publications and get post metadata in one call: the newest posts of each publication you name, or the posts matching keywords inside each publication's own archive search. Each row carries post id, title, subtitle, canonical URL, author, publication name/subdomain/domain, publication date, post type (newsletter or podcast), audience (everyone / only_paid), wordcount, reaction count, comment count, restack count, a short description and the cover image URL. A call must name at least one publication; a call that names none is refused before any billed run starts.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/substack-posts-scraper'.\n- Side Effects: Reads each publication's public /api/v1/archive endpoint and creates a billed Actor run and dataset on your Apify account. No login, no cookies, no API key, no browser.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typically 2-15 seconds. $0.002 per row ($2 per 1,000 posts), no per-run start fee. This tool sends at most 4 publications, at most 2 keywords, and at most 10 posts per publication or per keyword-publication pair, so one call bills at most 80 rows.\n\nUsage Guidelines:\n- When to use: Use for newsletter/media monitoring, tracking what a writer published and when, finding older posts on a topic inside a publication, or building post-metadata datasets for analysis and AI pipelines.\n- When NOT to use: Do not use when you need the post body text (this returns metadata and URLs only; paywalled posts stay paywalled), for cross-Substack keyword search (this Actor searches inside each publication you name), or for private/paid-only publications you cannot read.\n- Named alternatives: Use 'apple_podcasts_data' for Apple Podcasts shows and episodes; use a general web scraper when the target is not a Substack publication.\n\nHonest limits: newest-first only, no date filter; reaction/comment/restack counts are a point-in-time snapshot; posts marked audience only_paid have no public text; a run that can read nothing fails loudly instead of billing for an empty dataset; publication and keyword lists are sent explicitly on every call, so nothing is scraped that the caller did not name.", 'inputSchema': {'type': 'object', 'properties': {'publications': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 4, 'minItems': 1, 'description': "Up to 4 publications to read: a subdomain ('noahpinion'), a URL ('https://noahpinion.substack.com'), or a custom domain ('https://www.noahpinion.blog'). Required: a call must name at least one; a call with an empty list is refused."}, 'max_posts_per_publication': {'type': 'integer', 'minimum': 1, 'maximum': 10, 'default': 5, 'description': 'When no search_terms are given: how many of the newest posts to return per publication (hard maximum 10). Each row is billed; defaults to 5.'}, 'search_terms': {'type': 'array', 'items': {'type': 'string', 'minLength': 1}, 'maxItems': 2, 'description': "Up to 2 keywords. When set, each publication's own archive search is used and matching posts are returned per publication per keyword, newest first. Leave empty to read the newest posts instead."}, 'max_posts_per_term': {'type': 'integer', 'minimum': 1, 'maximum': 10, 'default': 5, 'description': 'Matching posts to take per keyword per publication, when search_terms are given (hard maximum 10). Each row is billed.'}}, 'required': ['publications'], 'additionalProperties': False}, 'outputSchema': {'type': 'object', 'properties': {'results': {'type': 'array', 'items': {'type': 'object', 'properties': {'rowType': {'type': ['string', 'null'], 'title': 'Row type', 'description': "Always 'post'."}, 'postId': {'type': ['string', 'null'], 'title': 'Post ID', 'description': 'Substack post id.'}, 'title': {'type': ['string', 'null'], 'title': 'Title', 'description': 'Post title.'}, 'subtitle': {'type': ['string', 'null'], 'title': 'Subtitle', 'description': 'Post subtitle, when published.'}, 'url': {'type': ['string', 'null'], 'title': 'URL', 'description': 'Canonical post URL.'}, 'slug': {'type': ['string', 'null'], 'title': 'Slug', 'description': 'Post slug.'}, 'authorName': {'type': ['string', 'null'], 'title': 'Author', 'description': "Author of the post, from the publication's byline."}, 'publicationName': {'type': ['string', 'null'], 'title': 'Publication name', 'description': 'Publication name.'}, 'publicationSlug': {'type': ['string', 'null'], 'title': 'Publication subdomain', 'description': 'Publication subdomain.'}, 'publicationUrl': {'type': ['string', 'null'], 'title': 'Publication URL', 'description': 'Publication domain.'}, 'postDate': {'type': ['string', 'null'], 'title': 'Published at', 'description': 'Publication date, ISO 8601.'}, 'type': {'type': ['string', 'null'], 'title': 'Type', 'description': 'Post type: newsletter, podcast, etc.'}, 'audience': {'type': ['string', 'null'], 'title': 'Audience', 'description': 'everyone for free posts, only_paid for paywalled ones.'}, 'wordcount': {'type': ['integer', 'null'], 'title': 'Wordcount', 'description': 'Word count when published.'}, 'reactionCount': {'type': ['integer', 'null'], 'title': 'Reactions', 'description': 'Reactions at scrape time.'}, 'commentCount': {'type': ['integer', 'null'], 'title': 'Comments', 'description': 'Comments at scrape time.'}, 'restackCount': {'type': ['integer', 'null'], 'title': 'Restacks', 'description': 'Restacks at scrape time.'}, 'description': {'type': ['string', 'null'], 'title': 'Description', 'description': 'Short description/subtitle, truncated to 600 characters.'}, 'coverImage': {'type': ['string', 'null'], 'title': 'Cover image', 'description': 'Cover image URL.'}, 'foundBy': {'type': ['string', 'null'], 'title': 'Found by', 'description': 'publication for newest posts, search for keyword matches.'}, 'searchTerm': {'type': ['string', 'null'], 'title': 'Search term', 'description': 'Keyword that found the post, when found by search.'}, 'scrapedAt': {'type': ['string', 'null'], 'title': 'Scraped at', 'description': 'When the row was collected, ISO 8601.'}}}}, 'status': {'type': 'string', 'enum': ['success', 'empty_unverified', 'partial', 'error']}, 'error': {'type': 'object'}, 'run': {'type': 'object'}}, 'required': ['results', 'status']}, 'annotations': {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
     {'name': 'colorado_new_llc_filings',
@@ -9907,33 +9344,45 @@ TOOLS_DEFINITION = [
                      'idempotentHint': False,
                      'openWorldHint': True}},
     {'name': 'oregon_new_llc_registrations',
-     'title': 'Oregon New LLC Registrations | Monthly SOS Report',
-     'description': 'Read domestic LLCs with a principal place of business in the latest available Oregon monthly '
-                    'report. Agent, member and mailing rows are excluded. The report can lag. Check report_month '
-                    'in SUMMARY and date_filed before using a list.\n'
+     'title': 'Oregon New LLC Registrations | Weekly SOS Data',
+     'description': 'Find newly registered domestic Oregon LLCs with their principal place of business, from the Secretary '
+                    "of State's Active Businesses data, which the state refreshes weekly. Filter by registration date "
+                    'window, city, ZIP or name.\n'
                     '\n'
                     'Behavioral Transparency:\n'
-                    "- Execution: Calls 'captainhandsome/or-new-llc-filings' on Apify with the caller's "
-                    'APIFY_TOKEN.\n'
+                    "- Execution: Calls 'captainhandsome/or-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n"
                     '- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the '
                     "caller's storage for repeat exports.\n"
-                    '- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and '
-                    'per-result charges.\n'
+                    '- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result '
+                    'charges.\n'
                     '\n'
                     'Usage Guidelines:\n'
-                    '- When to use: The latest Oregon monthly report can lag. Check date_filed.\n'
-                    '- When NOT to use: These records do not confirm ownership, telephone numbers or business '
-                    'activity.\n'
+                    '- When to use: Use for Oregon LLCs registered in a recent date window (default: the last 14 days). '
+                    'The data is refreshed weekly, so the newest few days may not be published yet; check date_filed.\n'
+                    '- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n'
                     "- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
      'inputSchema': {'type': 'object',
                      'properties': {'max_results': {'type': 'integer',
                                                     'minimum': 1,
                                                     'maximum': 100,
                                                     'default': 10,
-                                                    'description': 'Maximum number of entity records to return and '
-                                                                   'bill. Defaults to 10. At most 100 per call.'},
-                                    'name_contains': {'description': 'Optional case-insensitive business name '
-                                                                     'fragment.',
+                                                    'description': 'Maximum number of entity records to return and bill. '
+                                                                   'Defaults to 10. At most 100 per call.'},
+                                    'days': {'description': 'Rolling calendar window including today. A start and end date '
+                                                            'override this.',
+                                             'type': 'integer',
+                                             'default': 14,
+                                             'minimum': 1,
+                                             'maximum': 30},
+                                    'start_date': {'description': 'Inclusive YYYY-MM-DD. Supply both dates for a fixed '
+                                                                  'window, or leave both blank.',
+                                                   'type': 'string',
+                                                   'pattern': '^\\d{4}-\\d{2}-\\d{2}$'},
+                                    'end_date': {'description': 'Inclusive YYYY-MM-DD. Supply both dates for a fixed '
+                                                                'window, or leave both blank.',
+                                                 'type': 'string',
+                                                 'pattern': '^\\d{4}-\\d{2}-\\d{2}$'},
+                                    'name_contains': {'description': 'Optional case-insensitive business name fragment.',
                                                       'type': 'string',
                                                       'maxLength': 120},
                                     'city': {'description': 'Exact business city, case-insensitive.',
@@ -9942,9 +9391,9 @@ TOOLS_DEFINITION = [
                                     'zip_code': {'description': 'Five digits, including any leading zeros.',
                                                  'type': 'string',
                                                  'pattern': '^[0-9]{5}$'},
-                                    'feed_id': {'description': 'Optional. Reuse a key for non-overlapping '
-                                                               'scheduled runs to skip delivered IDs for 93 days. '
-                                                               'Omit for a fresh export.',
+                                    'feed_id': {'description': 'Optional. Reuse a key for non-overlapping scheduled runs '
+                                                               'to skip delivered IDs for 93 days. Omit for a fresh '
+                                                               'export.',
                                                 'type': 'string',
                                                 'maxLength': 80}},
                      'required': [],
@@ -9953,35 +9402,26 @@ TOOLS_DEFINITION = [
                       'properties': {'results': {'type': 'array',
                                                  'items': {'type': 'object',
                                                            'properties': {'registry_key': {'title': 'Registry Key',
-                                                                                           'description': 'Stable '
-                                                                                                          'key '
-                                                                                                          'combining '
-                                                                                                          'the '
-                                                                                                          'registry '
-                                                                                                          'and '
+                                                                                           'description': 'Stable key '
+                                                                                                          'combining the '
+                                                                                                          'registry and '
                                                                                                           'document '
                                                                                                           'number.',
                                                                                            'type': 'string'},
                                                                           'entity_name': {'title': 'Entity Name',
                                                                                           'description': 'Registered '
-                                                                                                         'business '
-                                                                                                         'name.',
+                                                                                                         'business name.',
                                                                                           'type': 'string'},
-                                                                          'document_number': {'title': 'Document '
-                                                                                                       'Number',
-                                                                                              'description': 'Registry '
-                                                                                                             'ID, '
-                                                                                                             'stored '
-                                                                                                             'as '
+                                                                          'document_number': {'title': 'Document Number',
+                                                                                              'description': 'Registry ID, '
+                                                                                                             'stored as '
                                                                                                              'text.',
                                                                                               'type': 'string'},
                                                                           'entity_type': {'title': 'Entity Type',
                                                                                           'description': 'Entity '
                                                                                                          'classification.',
-                                                                                          'type': ['string',
-                                                                                                   'null']},
-                                                                          'state_of_formation': {'title': 'State '
-                                                                                                          'Of '
+                                                                                          'type': ['string', 'null']},
+                                                                          'state_of_formation': {'title': 'State Of '
                                                                                                           'Formation',
                                                                                                  'description': 'Domestic '
                                                                                                                 'registration '
@@ -9989,63 +9429,47 @@ TOOLS_DEFINITION = [
                                                                                                  'type': ['string',
                                                                                                           'null']},
                                                                           'date_filed': {'title': 'Date Filed',
-                                                                                         'description': 'State '
-                                                                                                        'formation '
-                                                                                                        'or '
-                                                                                                        'registration '
+                                                                                         'description': 'State formation '
+                                                                                                        'or registration '
                                                                                                         'date.',
-                                                                                         'type': ['string',
-                                                                                                  'null']},
-                                                                          'publication_date': {'title': 'Publication '
-                                                                                                        'Date',
+                                                                                         'type': ['string', 'null']},
+                                                                          'publication_date': {'title': 'Publication Date',
                                                                                                'description': 'Sunbiz '
                                                                                                               'publication '
-                                                                                                              'file '
-                                                                                                              'date, '
+                                                                                                              'file date, '
                                                                                                               'when '
                                                                                                               'applicable.',
-                                                                                               'type': ['string',
-                                                                                                        'null']},
+                                                                                               'type': ['string', 'null']},
                                                                           'city': {'title': 'City',
-                                                                                   'description': 'Business '
-                                                                                                  'address city '
+                                                                                   'description': 'Business address city '
                                                                                                   'reported by the '
                                                                                                   'registry.',
                                                                                    'type': ['string', 'null']},
-                                                                          'address_state': {'title': 'Address '
-                                                                                                     'State',
-                                                                                            'description': 'Address '
-                                                                                                           'state '
+                                                                          'address_state': {'title': 'Address State',
+                                                                                            'description': 'Address state '
                                                                                                            'where '
                                                                                                            'independently '
                                                                                                            'supplied.',
-                                                                                            'type': ['string',
-                                                                                                     'null']},
+                                                                                            'type': ['string', 'null']},
                                                                           'zip_code': {'title': 'Zip Code',
-                                                                                       'description': 'Business '
-                                                                                                      'ZIP or '
-                                                                                                      'postal code '
-                                                                                                      'as '
+                                                                                       'description': 'Business ZIP or '
+                                                                                                      'postal code as '
                                                                                                       'supplied.',
                                                                                        'type': ['string', 'null']},
                                                                           'status': {'title': 'Status',
-                                                                                     'description': 'Current '
-                                                                                                    'status when '
+                                                                                     'description': 'Current status when '
                                                                                                     'provided.',
                                                                                      'type': ['string', 'null']},
                                                                           'principal_address': {'title': 'Principal '
                                                                                                          'Address',
                                                                                                 'description': 'Business '
                                                                                                                'address '
-                                                                                                               'from '
-                                                                                                               'the '
+                                                                                                               'from the '
                                                                                                                'state '
                                                                                                                'registry.',
-                                                                                                'type': ['string',
-                                                                                                         'null']},
+                                                                                                'type': ['string', 'null']},
                                                                           'shared_address_count': {'title': 'Shared '
-                                                                                                            'Address '
-                                                                                                            'Count',
+                                                                                                            'Address Count',
                                                                                                    'description': 'Number '
                                                                                                                   'of '
                                                                                                                   'distinct '
@@ -10058,8 +9482,7 @@ TOOLS_DEFINITION = [
                                                                                                                   'and '
                                                                                                                   'first '
                                                                                                                   'street '
-                                                                                                                  'line '
-                                                                                                                  'in '
+                                                                                                                  'line in '
                                                                                                                   'this '
                                                                                                                   'source '
                                                                                                                   'window, '
@@ -10068,24 +9491,17 @@ TOOLS_DEFINITION = [
                                                                                                    'type': ['integer',
                                                                                                             'null']},
                                                                           'source_url': {'title': 'Source Url',
-                                                                                         'description': 'Official '
-                                                                                                        'source '
-                                                                                                        'dataset '
-                                                                                                        'or '
-                                                                                                        'download '
-                                                                                                        'guide.',
-                                                                                         'type': ['string',
-                                                                                                  'null']}},
+                                                                                         'description': 'Official source '
+                                                                                                        'dataset or '
+                                                                                                        'download guide.',
+                                                                                         'type': ['string', 'null']}},
                                                            'required': ['entity_name', 'document_number']}},
                                      'status': {'type': 'string',
                                                 'enum': ['success', 'empty_unverified', 'partial', 'error']},
                                      'error': {'type': 'object'},
                                      'run': {'type': 'object'}},
                       'required': ['results', 'status']},
-     'annotations': {'readOnlyHint': False,
-                     'destructiveHint': False,
-                     'idempotentHint': False,
-                     'openWorldHint': True}},
+     'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'idempotentHint': False, 'openWorldHint': True}},
     {'name': 'pennsylvania_new_llc_filings',
      'title': 'Pennsylvania New LLC Filings | PA Business Registrations',
      'description': 'Find recent domestic LLCs in Pennsylvania’s active registration snapshot by creation date, '
@@ -10268,208 +9684,17 @@ TOOLS_DEFINITION = [
                      'destructiveHint': False,
                      'idempotentHint': False,
                      'openWorldHint': True}},
-    {'name': 'iowa_new_llc_filings',
-     'title': 'Iowa New LLC Filings by City & ZIP | Active Iowa LLCs',
-     'description': 'Track newly effective domestic Iowa LLCs by date, home office city and ZIP in the Iowa '
-                    'Secretary of State’s active business snapshot.\n'
-                    '\n'
-                    'Behavioral Transparency:\n'
-                    "- Execution: Calls 'captainhandsome/ia-new-llc-filings' on Apify with the caller's "
-                    'APIFY_TOKEN.\n'
-                    '- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the '
-                    "caller's storage for repeat exports.\n"
-                    '- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and '
-                    'per-result charges.\n'
-                    '\n'
-                    'Usage Guidelines:\n'
-                    '- When to use: Active LLCs by effective date in a monthly snapshot. Check the home office '
-                    'fields.\n'
-                    '- When NOT to use: These records do not confirm ownership, telephone numbers or business '
-                    'activity.\n'
-                    "- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
-     'inputSchema': {'type': 'object',
-                     'properties': {'max_results': {'type': 'integer',
-                                                    'minimum': 1,
-                                                    'maximum': 100,
-                                                    'default': 10,
-                                                    'description': 'Maximum number of entity records to return and '
-                                                                   'bill. Defaults to 10. At most 100 per call.'},
-                                    'days': {'description': 'Calendar days including today, based on effective '
-                                                            'date. Dates override this window. Allow time for '
-                                                            'source updates.',
-                                             'type': 'integer',
-                                             'default': 45,
-                                             'minimum': 1,
-                                             'maximum': 60},
-                                    'start_date': {'description': 'Inclusive YYYY-MM-DD. Supply both dates for a '
-                                                                  'fixed window, or leave both blank.',
-                                                   'type': 'string',
-                                                   'pattern': '^\\d{4}-\\d{2}-\\d{2}$'},
-                                    'end_date': {'description': 'Inclusive YYYY-MM-DD. Supply both dates for a '
-                                                                'fixed window, or leave both blank.',
-                                                 'type': 'string',
-                                                 'pattern': '^\\d{4}-\\d{2}-\\d{2}$'},
-                                    'name_contains': {'description': 'Optional case-insensitive business name '
-                                                                     'fragment.',
-                                                      'type': 'string',
-                                                      'maxLength': 120},
-                                    'city': {'description': 'Exact home office city, case-insensitive.',
-                                             'type': 'string',
-                                             'maxLength': 100},
-                                    'zip_code': {'description': 'Five digits, including any leading zeros.',
-                                                 'type': 'string',
-                                                 'pattern': '^[0-9]{5}$'},
-                                    'feed_id': {'description': 'Optional. Reuse a key for non-overlapping '
-                                                               'scheduled runs to skip delivered IDs for 93 days. '
-                                                               'Omit for a fresh export.',
-                                                'type': 'string',
-                                                'maxLength': 80}},
-                     'required': [],
-                     'additionalProperties': False},
-     'outputSchema': {'type': 'object',
-                      'properties': {'results': {'type': 'array',
-                                                 'items': {'type': 'object',
-                                                           'properties': {'registry_key': {'title': 'Registry Key',
-                                                                                           'description': 'Stable '
-                                                                                                          'key '
-                                                                                                          'combining '
-                                                                                                          'the '
-                                                                                                          'registry '
-                                                                                                          'and '
-                                                                                                          'document '
-                                                                                                          'number.',
-                                                                                           'type': 'string'},
-                                                                          'entity_name': {'title': 'Entity Name',
-                                                                                          'description': 'Registered '
-                                                                                                         'business '
-                                                                                                         'name.',
-                                                                                          'type': 'string'},
-                                                                          'document_number': {'title': 'Document '
-                                                                                                       'Number',
-                                                                                              'description': 'Registry '
-                                                                                                             'ID, '
-                                                                                                             'stored '
-                                                                                                             'as '
-                                                                                                             'text.',
-                                                                                              'type': 'string'},
-                                                                          'entity_type': {'title': 'Entity Type',
-                                                                                          'description': 'Entity '
-                                                                                                         'classification.',
-                                                                                          'type': ['string',
-                                                                                                   'null']},
-                                                                          'state_of_formation': {'title': 'State '
-                                                                                                          'Of '
-                                                                                                          'Formation',
-                                                                                                 'description': 'Domestic '
-                                                                                                                'registration '
-                                                                                                                'state.',
-                                                                                                 'type': ['string',
-                                                                                                          'null']},
-                                                                          'date_filed': {'title': 'Date Filed',
-                                                                                         'description': 'Source '
-                                                                                                        'effective '
-                                                                                                        'date.',
-                                                                                         'type': ['string',
-                                                                                                  'null']},
-                                                                          'city': {'title': 'City',
-                                                                                   'description': 'City from the '
-                                                                                                  'home office '
-                                                                                                  'address.',
-                                                                                   'type': ['string', 'null']},
-                                                                          'address_state': {'title': 'Address '
-                                                                                                     'State',
-                                                                                            'description': 'Address '
-                                                                                                           'state '
-                                                                                                           'where '
-                                                                                                           'independently '
-                                                                                                           'supplied.',
-                                                                                            'type': ['string',
-                                                                                                     'null']},
-                                                                          'zip_code': {'title': 'Zip Code',
-                                                                                       'description': 'Business '
-                                                                                                      'ZIP or '
-                                                                                                      'postal code '
-                                                                                                      'as '
-                                                                                                      'supplied.',
-                                                                                       'type': ['string', 'null']},
-                                                                          'status': {'title': 'Status',
-                                                                                     'description': 'Status in '
-                                                                                                    'this source '
-                                                                                                    'only. Check '
-                                                                                                    'the registry '
-                                                                                                    'for legal '
-                                                                                                    'standing.',
-                                                                                     'type': ['string', 'null']},
-                                                                          'shared_address_count': {'title': 'Shared '
-                                                                                                            'Address '
-                                                                                                            'Count',
-                                                                                                   'description': 'Number '
-                                                                                                                  'of '
-                                                                                                                  'distinct '
-                                                                                                                  'IDs '
-                                                                                                                  'with '
-                                                                                                                  'the '
-                                                                                                                  'same '
-                                                                                                                  'city, '
-                                                                                                                  'state '
-                                                                                                                  'and '
-                                                                                                                  'first '
-                                                                                                                  'street '
-                                                                                                                  'line '
-                                                                                                                  'in '
-                                                                                                                  'this '
-                                                                                                                  'source '
-                                                                                                                  'window, '
-                                                                                                                  'before '
-                                                                                                                  'filters.',
-                                                                                                   'type': ['integer',
-                                                                                                            'null']},
-                                                                          'source_url': {'title': 'Source Url',
-                                                                                         'description': 'Official '
-                                                                                                        'source '
-                                                                                                        'dataset '
-                                                                                                        'or '
-                                                                                                        'download '
-                                                                                                        'guide.',
-                                                                                         'type': ['string',
-                                                                                                  'null']},
-                                                                          'principal_address': {'title': 'Principal '
-                                                                                                         'Address',
-                                                                                                'description': 'Reported '
-                                                                                                               'home '
-                                                                                                               'office '
-                                                                                                               'address.',
-                                                                                                'type': ['string',
-                                                                                                         'null']},
-                                                                          'attribution': {'title': 'Attribution',
-                                                                                          'description': 'Source, '
-                                                                                                         'license '
-                                                                                                         'and '
-                                                                                                         'adaptations.',
-                                                                                          'type': 'string'}},
-                                                           'required': ['entity_name', 'document_number']}},
-                                     'status': {'type': 'string',
-                                                'enum': ['success', 'empty_unverified', 'partial', 'error']},
-                                     'error': {'type': 'object'},
-                                     'run': {'type': 'object'}},
-                      'required': ['results', 'status']},
-     'annotations': {'readOnlyHint': False,
-                     'destructiveHint': False,
-                     'idempotentHint': False,
-                     'openWorldHint': True}},
 ]
 
 
 TOOL_PROFILES = {
     'leads': [
-        'iowa_new_llc_filings',
         'pennsylvania_new_llc_filings',
         'oregon_new_llc_registrations',
         'connecticut_new_llc_filings',
         'new_york_new_llc_filings',
         'colorado_new_llc_filings',
         'google_maps_search',
-        'tech_stack_detector',
         'us_business_entity_search',
         'alabama_business_search',
         'florida_new_filings_search',
@@ -10490,10 +9715,6 @@ TOOL_PROFILES = {
         'google_play_reviews_search',
         'youtube_video_search',
         'twitch_live_streams',
-        'google_news_search',
-        'google_autocomplete_keywords',
-        'app_store_reviews_search',
-        'apple_app_store_data',
         'apple_podcasts_data',
         'shopify_catalog_products',
         'substack_posts'
@@ -10763,7 +9984,7 @@ def active_prompts():
             if required[prompt["name"]] in ACTIVE_TOOL_NAMES]
 
 
-REGISTRY_FEEDS = ('florida_new_filings_search', 'colorado_new_llc_filings', 'new_york_new_llc_filings', 'connecticut_new_llc_filings', 'oregon_new_llc_registrations', 'pennsylvania_new_llc_filings', 'iowa_new_llc_filings')
+REGISTRY_FEEDS = ('florida_new_filings_search', 'colorado_new_llc_filings', 'new_york_new_llc_filings', 'connecticut_new_llc_filings', 'oregon_new_llc_registrations', 'pennsylvania_new_llc_filings')
 
 def validate_registry_input(name, args):
     from datetime import date
@@ -10787,7 +10008,7 @@ def validate_registry_input(name, args):
         if start and end:
             if start > end:
                 raise ToolFailure("INVALID_INPUT", "Dates must be in chronological order.")
-            maximum = {"florida_new_filings_search": 14, "iowa_new_llc_filings": 60, "pennsylvania_new_llc_filings": 60}.get(name, 30)
+            maximum = {"florida_new_filings_search": 14, "pennsylvania_new_llc_filings": 60}.get(name, 30)
             if a == "start_date" and (end - start).days >= maximum:
                 raise ToolFailure("INVALID_INPUT", f"Choose a window of at most {maximum} days.")
 
@@ -11003,17 +10224,6 @@ def handle_request(req):
                 _max_posts_per_term = tool_args.get("max_posts_per_term", 5)
                 _payload = {"publications": [str(x) for x in (_publications if isinstance(_publications, list) else [_publications])], "maxPostsPerPublication": int(_max_posts_per_publication), "searchTerms": [str(x) for x in (_search_terms if isinstance(_search_terms, list) else [_search_terms])], "maxPostsPerTerm": int(_max_posts_per_term)}
                 data = run_actor_sync(ACTORS["substack_posts"], _payload)
-            elif tool_name == "apple_app_store_data":
-                _search_terms = tool_args.get("search_terms", [])
-                _app_ids = tool_args.get("app_ids")
-                _charts = tool_args.get("charts")
-                _countries = tool_args.get("countries", ['us'])
-                _limit_per_term = tool_args.get("limit_per_term", 25)
-                _limit_per_chart = tool_args.get("limit_per_chart", 25)
-                _payload = {"includeDescription": False, "searchTerms": [str(x) for x in (_search_terms if isinstance(_search_terms, list) else [_search_terms])], "countries": [str(x) for x in (_countries if isinstance(_countries, list) else [_countries])], "limitPerTerm": int(_limit_per_term), "limitPerChart": int(_limit_per_chart)}
-                if _app_ids is not None: _payload["appIds"] = [str(x) for x in (_app_ids if isinstance(_app_ids, list) else [_app_ids])]
-                if _charts is not None: _payload["charts"] = [str(x) for x in (_charts if isinstance(_charts, list) else [_charts])]
-                data = run_actor_sync(ACTORS["apple_app_store_data"], _payload)
             elif tool_name == "apple_podcasts_data":
                 _search_terms = tool_args.get("search_terms", [])
                 _podcast_refs = tool_args.get("podcast_refs")
@@ -11031,23 +10241,6 @@ def handle_request(req):
                 _payload = {"includeVariants": True, "includeImages": True, "includeDescription": False, "maxProductsPerStore": int(_max_products), "oneRowPerVariant": _one_row_per_variant, "onlyAvailable": _only_in_stock}
                 if _stores is not None: _payload["stores"] = [str(x) for x in (_stores if isinstance(_stores, list) else [_stores])]
                 data = run_actor_sync(ACTORS["shopify_catalog_products"], _payload)
-            elif tool_name == "app_store_reviews_search":
-                _search_query = tool_args.get("search_query")
-                _app_ids = tool_args.get("app_ids")
-                _countries = tool_args.get("countries", ['us'])
-                _include_reviews = tool_args.get("include_reviews", True)
-                _max_reviews_per_app = tool_args.get("max_reviews_per_app", 100)
-                _min_rating = tool_args.get("min_rating")
-                _max_rating = tool_args.get("max_rating")
-                _recent_days = tool_args.get("recent_days")
-                _max_results = tool_args.get("max_results", 25)
-                _payload = {"countries": [str(x) for x in (_countries if isinstance(_countries, list) else [_countries])], "include_reviews": _include_reviews, "max_reviews_per_app": int(_max_reviews_per_app), "max_items": min(int(_max_results or 10), 100)}
-                if _search_query is not None: _payload["search_query"] = _search_query
-                if _app_ids is not None: _payload["app_ids"] = [str(x) for x in (_app_ids if isinstance(_app_ids, list) else [_app_ids])]
-                if _min_rating is not None: _payload["min_rating"] = int(_min_rating)
-                if _max_rating is not None: _payload["max_rating"] = int(_max_rating)
-                if _recent_days is not None: _payload["recent_days"] = int(_recent_days)
-                data = run_actor_sync(ACTORS["app_store_reviews"], _payload)
             elif tool_name == "federal_register_search":
                 _query = tool_args.get("query")
                 _document_types = tool_args.get("document_types", ['RULE', 'PRORULE'])
@@ -11124,21 +10317,6 @@ def handle_request(req):
                 if _date_to is not None: _payload["date_to"] = _date_to
                 if _transaction_codes is not None: _payload["transaction_codes"] = [str(x) for x in (_transaction_codes if isinstance(_transaction_codes, list) else [_transaction_codes])]
                 data = run_actor_sync(ACTORS["sec_form_4_insider_transactions"], _payload)
-            elif tool_name == "google_autocomplete_keywords":
-                _queries = tool_args.get("queries")
-                _language = tool_args.get("language", 'en')
-                _country = tool_args.get("country", 'US')
-                _expansion_mode = tool_args.get("expansion_mode", 'none')
-                _max_results = tool_args.get("max_results", 25)
-                _payload = {"queries": [str(x) for x in (_queries if isinstance(_queries, list) else [_queries])], "language": str(_language), "country": str(_country), "expansion_mode": str(_expansion_mode), "max_items": min(int(_max_results or 10), 100)}
-                data = run_actor_sync(ACTORS["google_autocomplete_keywords"], _payload)
-            elif tool_name == "google_news_search":
-                _query = tool_args.get("query")
-                _language = tool_args.get("language", 'en')
-                _country = tool_args.get("country", 'US')
-                _max_results = tool_args.get("max_results", 10)
-                _payload = {"query": str(_query), "language": str(_language), "country": str(_country), "max_items": min(int(_max_results or 10), 100)}
-                data = run_actor_sync(ACTORS["google_news"], _payload)
             elif tool_name == "grants_gov_opportunity_search":
                 _keyword = tool_args.get("keyword")
                 _opportunity_number = tool_args.get("opportunity_number")
@@ -11233,12 +10411,6 @@ def handle_request(req):
                 if _jurisdiction is not None: _payload["jurisdiction"] = _jurisdiction
                 if _status is not None: _payload["status"] = _status
                 data = run_actor_sync(ACTORS["gleif_lei"], _payload)
-            elif tool_name == "tech_stack_detector":
-                _urls = tool_args.get("urls")
-                _include_details = tool_args.get("include_details", False)
-                _max_results = tool_args.get("max_results", 10)
-                _payload = {"urls": _urls, "include_details": _include_details, "max_items": min(int(_max_results or 10), 100)}
-                data = run_actor_sync(ACTORS["tech_stack_detector"], _payload)
             elif tool_name == "us_census_geocoder":
                 _addresses = tool_args.get("addresses")
                 _benchmark = tool_args.get("benchmark", 'Public_AR_Current')
@@ -11347,11 +10519,16 @@ def handle_request(req):
                 data = run_actor_sync(ACTORS["connecticut_new_llc_filings"], _payload)
             elif tool_name == "oregon_new_llc_registrations":
                 _max_results = tool_args.get("max_results", 10)
+                _days = tool_args.get("days", 14)
+                _start_date = tool_args.get("start_date")
+                _end_date = tool_args.get("end_date")
                 _name_contains = tool_args.get("name_contains")
                 _city = tool_args.get("city")
                 _zip_code = tool_args.get("zip_code")
                 _feed_id = tool_args.get("feed_id")
-                _payload = {"max_items": min(int(_max_results or 10), 100)}
+                _payload = {"max_items": min(int(_max_results or 10), 100), "days": _days}
+                if _start_date is not None: _payload["start_date"] = _start_date
+                if _end_date is not None: _payload["end_date"] = _end_date
                 if _name_contains is not None: _payload["name_contains"] = _name_contains
                 if _city is not None: _payload["city"] = _city
                 if _zip_code is not None: _payload["zip_code"] = _zip_code
@@ -11374,23 +10551,6 @@ def handle_request(req):
                 if _zip_code is not None: _payload["zip_code"] = _zip_code
                 if _feed_id is not None: _payload["feed_id"] = _feed_id
                 data = run_actor_sync(ACTORS["pennsylvania_new_llc_filings"], _payload)
-            elif tool_name == "iowa_new_llc_filings":
-                _max_results = tool_args.get("max_results", 10)
-                _days = tool_args.get("days", 45)
-                _start_date = tool_args.get("start_date")
-                _end_date = tool_args.get("end_date")
-                _name_contains = tool_args.get("name_contains")
-                _city = tool_args.get("city")
-                _zip_code = tool_args.get("zip_code")
-                _feed_id = tool_args.get("feed_id")
-                _payload = {"max_items": min(int(_max_results or 10), 100), "days": _days}
-                if _start_date is not None: _payload["start_date"] = _start_date
-                if _end_date is not None: _payload["end_date"] = _end_date
-                if _name_contains is not None: _payload["name_contains"] = _name_contains
-                if _city is not None: _payload["city"] = _city
-                if _zip_code is not None: _payload["zip_code"] = _zip_code
-                if _feed_id is not None: _payload["feed_id"] = _feed_id
-                data = run_actor_sync(ACTORS["iowa_new_llc_filings"], _payload)
             elif tool_name == "florida_new_filings_search":
                 _search_query = tool_args.get("search_query")
                 _max_results = tool_args.get("max_results", 10)

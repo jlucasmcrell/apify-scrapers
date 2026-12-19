@@ -1530,72 +1530,6 @@
     }
   },
   {
-    "tool": "tech_stack_detector",
-    "title": "Website Tech Stack & Ecommerce Scanner",
-    "actor": "captainhandsome/tech-stack-detector",
-    "summary": "Scan a batch of public websites and detect the CMS, ecommerce platform, payment gateway, CDN, analytics, hosting, and 15 other technology categories from 75 signatures, alongside the infrastructure headers, page metadata, and contact/social links the same page response already carries.",
-    "description": "Scan a batch of public websites and detect the CMS, ecommerce platform, payment gateway, CDN, analytics, hosting, and 15 other technology categories from 75 signatures, alongside the infrastructure headers, page metadata, and contact/social links the same page response already carries.\n\nBehavioral Transparency:\n- Execution: Network call executed synchronously in the cloud via Apify Actor 'captainhandsome/tech-stack-detector'.\n- Side Effects: Strictly read-only; fetches each site's homepage (and, with include_details, its robots.txt and one contact/about page) as a normal browser would, no login or API key required on the target site.\n- Authentication: Requires APIFY_TOKEN environment variable.\n- Latency & Limits: Typical run duration is 5-20 seconds for a small batch; timeout capped at 120 seconds. Detection is signature-based HTML/header matching, not a headless browser, so it is evidence of presence, never proof of absence, and JavaScript-rendered technology is not executed or seen.\n\nUsage Guidelines:\n- When to use: Use for competitive technology research, B2B lead qualification and segmentation, ecommerce/payment-stack prospecting, or pulling the public contact and social links a company's own website exposes.\n- When NOT to use: Do not use for a company's legal registration or corporate-registry status (use 'us_business_entity_search' or 'gleif_lei_search'), hiring signals (use 'linkedin_jobs_search' or 'glassdoor_jobs_search'), app-store sentiment (use 'google_play_reviews_search'), or a business's physical location and reviews (use 'google_maps_search').\n- Named alternatives: Use 'us_business_entity_search' for state corporate registry records, 'gleif_lei_search' for global legal entity identifiers, 'linkedin_jobs_search' or 'glassdoor_jobs_search' for a company's open roles and employee sentiment, or 'google_maps_search' for a business's physical location and reviews.",
-    "args": {
-      "urls": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        },
-        "minItems": 1,
-        "description": "Domains or URLs to analyze; one record is returned per site. A bare domain is normalized to https automatically. Example: [\"ghost.org\", \"webflow.com\"].",
-        "maxItems": 100
-      },
-      "include_details": {
-        "type": "boolean",
-        "default": false,
-        "description": "Also fetch /robots.txt and a discovered contact or about page per site, adding the sitemap URL, crawl-rule count, and any extra emails/phones the homepage omits. Costs up to two extra requests per site. Defaults to false."
-      },
-      "max_results": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "default": 10,
-        "description": "Maximum number of site records to return. Defaults to 10."
-      }
-    },
-    "output_fields": [
-      "url",
-      "final_url",
-      "status",
-      "domain",
-      "is_https",
-      "technologies",
-      "count",
-      "categories",
-      "cms",
-      "ecommerce_platform",
-      "framework",
-      "analytics",
-      "payments",
-      "cdn",
-      "hosting",
-      "security_tech",
-      "title",
-      "meta_description",
-      "emails",
-      "phones",
-      "linkedin_url",
-      "twitter_url",
-      "github_url",
-      "contact_page_url",
-      "robots_txt_found",
-      "sitemap_url",
-      "error"
-    ],
-    "pricing": {
-      "per_result_usd": 0.003,
-      "per_start_usd": 0.0005,
-      "memory_mb": 1024,
-      "store_title": "Website Tech Stack Detector API - Ecommerce Technology Scanner",
-      "store_url": "https://apify.com/captainhandsome/tech-stack-detector"
-    }
-  },
-  {
     "tool": "us_census_geocoder",
     "title": "US Census Address Geocoder",
     "actor": "captainhandsome/us-census-geocoder",
@@ -1676,8 +1610,8 @@
     "tool": "colorado_new_llc_filings",
     "title": "Colorado New LLC Filings by City & ZIP | Colorado SOS",
     "actor": "captainhandsome/co-new-llc-filings",
-    "summary": "Find newly formed domestic LLCs from Colorado’s Secretary of State by formation date, principal city and ZIP. Review shared addresses before importing a Denver or Colorado Springs list into your CRM.",
-    "description": "Find newly formed domestic LLCs from Colorado’s Secretary of State by formation date, principal city and ZIP. Review shared addresses before importing a Denver or Colorado Springs list into your CRM.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/co-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: Use Colorado formation dates and optional filters on principal city or ZIP.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
+    "summary": "Find newly formed domestic LLCs from Colorado\u2019s Secretary of State by formation date, principal city and ZIP. Review shared addresses before importing a Denver or Colorado Springs list into your CRM.",
+    "description": "Find newly formed domestic LLCs from Colorado\u2019s Secretary of State by formation date, principal city and ZIP. Review shared addresses before importing a Denver or Colorado Springs list into your CRM.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/co-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: Use Colorado formation dates and optional filters on principal city or ZIP.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
     "args": {
       "max_results": {
         "type": "integer",
@@ -1887,10 +1821,10 @@
   },
   {
     "tool": "oregon_new_llc_registrations",
-    "title": "Oregon New LLC Registrations | Monthly SOS Report",
+    "title": "Oregon New LLC Registrations | Weekly SOS Data",
     "actor": "captainhandsome/or-new-llc-filings",
-    "summary": "Read domestic LLCs with a principal place of business in the latest available Oregon monthly report. Agent, member and mailing rows are excluded. The report can lag. Check report_month in SUMMARY and date_filed before using a list.",
-    "description": "Read domestic LLCs with a principal place of business in the latest available Oregon monthly report. Agent, member and mailing rows are excluded. The report can lag. Check report_month in SUMMARY and date_filed before using a list.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/or-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: The latest Oregon monthly report can lag. Check date_filed.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
+    "summary": "Find newly registered domestic Oregon LLCs with their principal place of business, from the Secretary of State's Active Businesses data, which the state refreshes weekly. Filter by registration date window, city, ZIP or name.",
+    "description": "Find newly registered domestic Oregon LLCs with their principal place of business, from the Secretary of State's Active Businesses data, which the state refreshes weekly. Filter by registration date window, city, ZIP or name.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/or-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: Use for Oregon LLCs registered in a recent date window (default: the last 14 days). The data is refreshed weekly, so the newest few days may not be published yet; check date_filed.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
     "args": {
       "max_results": {
         "type": "integer",
@@ -1898,6 +1832,23 @@
         "maximum": 100,
         "default": 10,
         "description": "Maximum number of entity records to return and bill. Defaults to 10. At most 100 per call."
+      },
+      "days": {
+        "description": "Rolling calendar window including today. A start and end date override this.",
+        "type": "integer",
+        "default": 14,
+        "minimum": 1,
+        "maximum": 30
+      },
+      "start_date": {
+        "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "end_date": {
+        "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
       },
       "name_contains": {
         "description": "Optional case-insensitive business name fragment.",
@@ -1948,8 +1899,8 @@
     "tool": "pennsylvania_new_llc_filings",
     "title": "Pennsylvania New LLC Filings | PA Business Registrations",
     "actor": "captainhandsome/pa-new-llc-filings",
-    "summary": "Find recent domestic LLCs in Pennsylvania’s active registration snapshot by creation date, city and ZIP. Get one result per filing number.",
-    "description": "Find recent domestic LLCs in Pennsylvania’s active registration snapshot by creation date, city and ZIP. Get one result per filing number.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/pa-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: Active registrations by creation date, updated monthly. Multiple parties collapse to one filing.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
+    "summary": "Find recent domestic LLCs in Pennsylvania\u2019s active registration snapshot by creation date, city and ZIP. Get one result per filing number.",
+    "description": "Find recent domestic LLCs in Pennsylvania\u2019s active registration snapshot by creation date, city and ZIP. Get one result per filing number.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/pa-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: Active registrations by creation date, updated monthly. Multiple parties collapse to one filing.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
     "args": {
       "max_results": {
         "type": "integer",
@@ -2017,82 +1968,6 @@
       "memory_mb": 512,
       "store_title": "Pennsylvania New LLC Filings | PA Business Registrations",
       "store_url": "https://apify.com/captainhandsome/pa-new-llc-filings"
-    }
-  },
-  {
-    "tool": "iowa_new_llc_filings",
-    "title": "Iowa New LLC Filings by City & ZIP | Active Iowa LLCs",
-    "actor": "captainhandsome/ia-new-llc-filings",
-    "summary": "Track newly effective domestic Iowa LLCs by date, home office city and ZIP in the Iowa Secretary of State’s active business snapshot.",
-    "description": "Track newly effective domestic Iowa LLCs by date, home office city and ZIP in the Iowa Secretary of State’s active business snapshot.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/ia-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: Active LLCs by effective date in a monthly snapshot. Check the home office fields.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
-    "args": {
-      "max_results": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "default": 10,
-        "description": "Maximum number of entity records to return and bill. Defaults to 10. At most 100 per call."
-      },
-      "days": {
-        "description": "Calendar days including today, based on effective date. Dates override this window. Allow time for source updates.",
-        "type": "integer",
-        "default": 45,
-        "minimum": 1,
-        "maximum": 60
-      },
-      "start_date": {
-        "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
-        "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-      },
-      "end_date": {
-        "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
-        "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-      },
-      "name_contains": {
-        "description": "Optional case-insensitive business name fragment.",
-        "type": "string",
-        "maxLength": 120
-      },
-      "city": {
-        "description": "Exact home office city, case-insensitive.",
-        "type": "string",
-        "maxLength": 100
-      },
-      "zip_code": {
-        "description": "Five digits, including any leading zeros.",
-        "type": "string",
-        "pattern": "^[0-9]{5}$"
-      },
-      "feed_id": {
-        "description": "Optional. Reuse a key for non-overlapping scheduled runs to skip delivered IDs for 93 days. Omit for a fresh export.",
-        "type": "string",
-        "maxLength": 80
-      }
-    },
-    "output_fields": [
-      "registry_key",
-      "entity_name",
-      "document_number",
-      "entity_type",
-      "state_of_formation",
-      "date_filed",
-      "city",
-      "address_state",
-      "zip_code",
-      "status",
-      "shared_address_count",
-      "source_url",
-      "principal_address",
-      "attribution"
-    ],
-    "pricing": {
-      "per_result_usd": 0.003,
-      "per_start_usd": 0.001,
-      "memory_mb": 512,
-      "store_title": "Iowa New LLC Filings by City & ZIP | Active Iowa LLCs",
-      "store_url": "https://apify.com/captainhandsome/ia-new-llc-filings"
     }
   }
 ]

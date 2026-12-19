@@ -2,8 +2,8 @@
   "actor": "or-new-llc-filings",
   "tool": {
     "name": "oregon_new_llc_registrations",
-    "title": "Oregon New LLC Registrations | Monthly SOS Report",
-    "description": "Read domestic LLCs with a principal place of business in the latest available Oregon monthly report. Agent, member and mailing rows are excluded. The report can lag. Check report_month in SUMMARY and date_filed before using a list.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/or-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: The latest Oregon monthly report can lag. Check date_filed.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
+    "title": "Oregon New LLC Registrations | Weekly SOS Data",
+    "description": "Find newly registered domestic Oregon LLCs with their principal place of business, from the Secretary of State's Active Businesses data, which the state refreshes weekly. Filter by registration date window, city, ZIP or name.\n\nBehavioral Transparency:\n- Execution: Calls 'captainhandsome/or-new-llc-filings' on Apify with the caller's APIFY_TOKEN.\n- Side Effects: Creates a billed run and dataset. A feed_id also records delivered IDs in the caller's storage for repeat exports.\n- Latency & Limits: Up to 100 results and a 120-second timeout. Expect a start fee and per-result charges.\n\nUsage Guidelines:\n- When to use: Use for Oregon LLCs registered in a recent date window (default: the last 14 days). The data is refreshed weekly, so the newest few days may not be published yet; check date_filed.\n- When NOT to use: These records do not confirm ownership, telephone numbers or business activity.\n- Named alternatives: Use 'us_business_entity_search' for a Florida or Alabama name lookup.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -13,6 +13,23 @@
           "maximum": 100,
           "default": 10,
           "description": "Maximum number of entity records to return and bill. Defaults to 10. At most 100 per call."
+        },
+        "days": {
+          "description": "Rolling calendar window including today. A start and end date override this.",
+          "type": "integer",
+          "default": 14,
+          "minimum": 1,
+          "maximum": 30
+        },
+        "start_date": {
+          "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "end_date": {
+          "description": "Inclusive YYYY-MM-DD. Supply both dates for a fixed window, or leave both blank.",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         },
         "name_contains": {
           "description": "Optional case-insensitive business name fragment.",
@@ -189,6 +206,18 @@
       "key": "max_items",
       "transform": "int"
     },
+    "days": {
+      "key": "days",
+      "transform": "identity"
+    },
+    "start_date": {
+      "key": "start_date",
+      "transform": "identity"
+    },
+    "end_date": {
+      "key": "end_date",
+      "transform": "identity"
+    },
     "name_contains": {
       "key": "name_contains",
       "transform": "identity"
@@ -208,6 +237,7 @@
   },
   "fixed_payload": {},
   "example_call": {
+    "days": 14,
     "max_results": 2
   },
   "verification": {
